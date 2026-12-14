@@ -1,14 +1,30 @@
 """Suppliers module, SUP1 to SUP3 Oscar."""
 
+import json
+import os
+
 
 def load_suppliers(file_path: str) -> list:
     """Load all suppliers from the text file."""
-    pass
+    if not os.path.exists(file_path):
+        return []
+    try:
+        with open(file_path, "r", encoding="utf-8") as file:
+            suppliers = json.load(file)
+    except (json.JSONDecodeError, OSError):
+        return []
+    if not isinstance(suppliers, list):
+        return []
+    return suppliers
 
 
 def save_suppliers(suppliers: list, file_path: str) -> None:
     """Save all suppliers to the text file."""
-    pass
+    folder = os.path.dirname(file_path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    with open(file_path, "w", encoding="utf-8") as file:
+        json.dump(suppliers, file, indent=4)
 
 
 def add_supplier(suppliers: list, name: str, email: str, phone: str,
