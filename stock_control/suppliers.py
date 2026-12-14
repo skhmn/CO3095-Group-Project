@@ -3,6 +3,8 @@
 import json
 import os
 
+CATEGORIES = ["electronics", "food", "clothing", "furniture", "other"]
+
 
 def load_suppliers(file_path: str) -> list:
     """Load all suppliers from the text file."""
@@ -30,7 +32,22 @@ def save_suppliers(suppliers: list, file_path: str) -> None:
 def add_supplier(suppliers: list, name: str, email: str, phone: str,
                  category: str, lead_time_days: int) -> tuple:
     """SUP1, Add a supplier. Returns (True, supplier) or (False, error)."""
-    pass
+    if name.strip() == "":
+        return False, "Name cannot be empty"
+    if len(name) > 50:
+        return False, "Name is too long (max 50 characters)"
+    for supplier in suppliers:
+        if supplier["name"].lower() == name.lower():
+            return False, "A supplier with this name already exists"
+    if "@" not in email or "." not in email:
+        return False, "Invalid email"
+    if not phone.isdigit() or len(phone) != 11:
+        return False, "Phone must have 11 digits"
+    if category not in CATEGORIES:
+        return False, "Invalid category"
+    if lead_time_days < 1 or lead_time_days > 60:
+        return False, "Lead time must be between 1 and 60 days"
+    return True, None
 
 
 def search_suppliers(suppliers: list, keyword: str, category: str,
