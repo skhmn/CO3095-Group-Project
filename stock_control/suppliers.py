@@ -1,0 +1,28 @@
+"""Suppliers module, SUP1 to SUP3 Oscar."""
+
+
+def load_suppliers(file_path: str) -> list:
+    """Load all suppliers from the text file."""
+    pass
+
+
+def save_suppliers(suppliers: list, file_path: str) -> None:
+    """Save all suppliers to the text file."""
+    pass
+
+
+def add_supplier(suppliers: list, name: str, email: str, phone: str,
+                 category: str, lead_time_days: int) -> tuple:
+    """SUP1, Add a supplier. Returns (True, supplier) or (False, error)."""
+    pass
+
+
+def search_suppliers(suppliers: list, keyword: str, category: str,
+                     include_inactive: bool) -> list:
+    """SUP2, Search suppliers by keyword and filters."""
+    pass
+
+
+def edit_supplier(suppliers: list, supplier_id: str, changes: dict) -> tuple:
+    """SUP3, Edit or deactivate a supplier."""
+    pass
