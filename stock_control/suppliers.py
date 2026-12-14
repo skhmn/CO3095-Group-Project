@@ -47,7 +47,18 @@ def add_supplier(suppliers: list, name: str, email: str, phone: str,
         return False, "Invalid category"
     if lead_time_days < 1 or lead_time_days > 60:
         return False, "Lead time must be between 1 and 60 days"
-    return True, None
+    supplier_id = "S" + str(len(suppliers) + 1).zfill(3)
+    new_supplier = {
+        "supplier_id": supplier_id,
+        "name": name.strip(),
+        "email": email,
+        "phone": phone,
+        "category": category,
+        "lead_time_days": lead_time_days,
+        "active": True
+    }
+    suppliers.append(new_supplier)
+    return True, new_supplier
 
 
 def search_suppliers(suppliers: list, keyword: str, category: str,
