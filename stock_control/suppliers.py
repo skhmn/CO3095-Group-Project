@@ -88,5 +88,26 @@ def search_suppliers(suppliers: list, keyword: str, category: str,
 
 
 def edit_supplier(suppliers: list, supplier_id: str, changes: dict) -> tuple:
-    """SUP3, Edit or deactivate a supplier."""
-    pass
+    """SUP3, Edit or deactivate a supplier"""
+    supplier = None
+    for item in suppliers:
+        if item["supplier_id"] == supplier_id:
+            supplier = item
+    if supplier is None:
+        return False, "Supplier not found"
+    if len(changes) == 0:
+        return False, "No changes to save"
+    if "name" in changes:
+        if changes["name"].strip() == "":
+            return False, "Name cannot be empty"
+    if "email" in changes:
+        if "@" not in changes["email"] or "." not in changes["email"]:
+            return False, "Invalid email"
+    if "phone" in changes:
+        if not changes["phone"].isdigit() or len(changes["phone"]) != 11:
+            return False, "Phone must have 11 digits"
+    if "lead_time_days" in changes:
+        if changes["lead_time_days"] < 1 or changes["lead_time_days"] > 60:
+            return False, "Lead time must be between 1 and 60 days"
+    supplier.update(changes)
+    return True, supplier
