@@ -41,7 +41,9 @@ def add_supplier(suppliers: list, name: str, email: str, phone: str,
             return False, "A supplier with this name already exists"
     if "@" not in email or "." not in email:
         return False, "Invalid email"
-    if not phone.isdigit() or len(phone) != 11:
+    if not phone.isdigit():
+        return False, "Phone must contain only digits"
+    if len(phone) != 11:
         return False, "Phone must have 11 digits"
     if category not in CATEGORIES:
         return False, "Invalid category"
