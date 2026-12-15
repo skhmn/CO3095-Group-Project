@@ -2,7 +2,7 @@
 
 from stock_control.suppliers import (load_suppliers, save_suppliers,
                                      add_supplier, search_suppliers,
-                                     CATEGORIES)
+                                     edit_supplier, CATEGORIES)
 
 SUPPLIERS_FILE = "data/suppliers.json"
 
@@ -41,6 +41,36 @@ def search_suppliers_option(suppliers: list) -> None:
               supplier["email"], supplier["category"])
 
 
+def edit_supplier_option(suppliers: list) -> None:
+    """Ask the user for the changes and edit the supplier."""
+    supplier_id = input("Supplier id: ")
+    print("Leave empty the fields you don't want to change")
+    changes = {}
+    name = input("New name: ")
+    if name != "":
+        changes["name"] = name
+    email = input("New email: ")
+    if email != "":
+        changes["email"] = email
+    phone = input("New phone: ")
+    if phone != "":
+        changes["phone"] = phone
+    lead_time = input("New lead time (days): ")
+    if lead_time.isdigit():
+        changes["lead_time_days"] = int(lead_time)
+    active = input("Active? (y/n): ")
+    if active == "y":
+        changes["active"] = True
+    elif active == "n":
+        changes["active"] = False
+    ok, result = edit_supplier(suppliers, supplier_id, changes)
+    if ok:
+        save_suppliers(suppliers, SUPPLIERS_FILE)
+        print("Supplier updated:", result["supplier_id"])
+    else:
+        print("Error:", result)
+
+
 def supplier_menu() -> None:
     """Show the supplier menu until the user goes back."""
     suppliers = load_suppliers(SUPPLIERS_FILE)
@@ -48,12 +78,15 @@ def supplier_menu() -> None:
         print("\n--- Suppliers ---")
         print("1. Add a supplier")
         print("2. Search suppliers")
+        print("3. Edit or deactivate a supplier")
         print("0. Back")
         option = input("Choose an option: ")
         if option == "1":
             add_supplier_option(suppliers)
         elif option == "2":
             search_suppliers_option(suppliers)
+        elif option == "3":
+            edit_supplier_option(suppliers)
         elif option == "0":
             break
         else:
