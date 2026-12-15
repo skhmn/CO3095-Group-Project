@@ -65,8 +65,26 @@ def add_supplier(suppliers: list, name: str, email: str, phone: str,
 
 def search_suppliers(suppliers: list, keyword: str, category: str,
                      include_inactive: bool) -> list:
-    """SUP2, Search suppliers by keyword and filters."""
-    pass
+    """SUP2, Search suppliers by keyword and filters"""
+    results = []
+    keyword = keyword.strip().lower()
+    for supplier in suppliers:
+        if not supplier["active"] and not include_inactive:
+            continue
+        if category != "":
+            if supplier["category"] != category:
+                continue
+        if keyword == "":
+            results.append(supplier)
+        elif keyword in supplier["name"].lower():
+            results.append(supplier)
+        elif keyword in supplier["email"].lower():
+            results.append(supplier)
+        elif keyword in supplier["phone"]:
+            results.append(supplier)
+        elif keyword == supplier["supplier_id"].lower():
+            results.append(supplier)
+    return results
 
 
 def edit_supplier(suppliers: list, supplier_id: str, changes: dict) -> tuple:
