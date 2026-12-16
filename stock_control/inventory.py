@@ -9,11 +9,21 @@ PRODUCTS_FILE = "data/products.json"
 MAX_NAME_LENGTH = 50
 MAX_CATEGORY_LENGTH = 30
 SORT_OPTIONS = ("name", "quantity", "price")
-FIELDS = ["product_id", "name", "category", "unit_price", "quantity", "reorder_level", "supplier_id", "active"]
+FIELDS = ["product_id", "name", "category", "unit_price", "quantity",
+          "reorder_level", "supplier_id", "active"]
+# Fields that edit_product is allowed to change.
+# Quantity is left out on purpose
+# stock levels should only change through stock movements
+EDITABLE_FIELDS = ["name", "category", "unit_price", "reorder_level",
+                   "supplier_id"]
+
+
+# file I/O
 
 
 def load_products(file_path: str) -> list:
-    """loads all products from text file, if file doesn't exist yet returns an empty list"""
+    """loads all products from text file,
+    if file doesn't exist yet returns an empty list"""
     if not os.path.exists(file_path):
         return []
     with open(file_path, encoding="utf-8") as f:
@@ -29,6 +39,17 @@ def save_products(products: list, file_path: str) -> None:
     with open(file_path, "w", encoding="utf-8") as f:
         json.dump([{field: p[field] for field in FIELDS} for p in products],
                   f, indent=4)
+
+
+# helpers
+
+
+def _find_product(products: list, product_id: str):
+    """returns product with this ID or None"""
+    for product in products:
+        if product["product_id"] == product_id:
+            return product
+    return None
 
 
 def _next_product_id(products: list) -> str:
@@ -48,7 +69,7 @@ def _name_taken(products: list, name: str, ignore_id: str = "") -> bool:
                 and product["product_id"] != ignore_id
                 and product["name"].lower() == name.lower()):
             return True
-        return False
+    return False
 
 
 def _check_price(value):
@@ -65,7 +86,8 @@ def _check_price(value):
 
 
 def _check_whole_number(value, label: str):
-    """returns (number,None) if its a whole number>=0, otherwise (None,error)"""
+    """returns (number,None) if its a whole number>=0,
+     otherwise (None,error)"""
     if isinstance(value, bool):
         return None, f"{label} must be a whole number."
     try:
@@ -79,7 +101,11 @@ def _check_whole_number(value, label: str):
     return number, None
 
 
-def add_product(products: list, name: str, category: str, unit_price: float, quantity: int, reorder_level: int,
+# stk1
+
+
+def add_product(products: list, name: str, category: str, unit_price: float,
+                quantity: int, reorder_level: int,
                 supplier_id: str = "") -> tuple:
     """STK1: add a product. returns (True,product) or (False, error)"""
     name = (name or "").strip()
@@ -89,12 +115,15 @@ def add_product(products: list, name: str, category: str, unit_price: float, qua
     if not name:
         return False, "Product name required."
     if len(name) > MAX_NAME_LENGTH:
-        return False, f"Product name must be {MAX_NAME_LENGTH} characters or less."
+        return False, f"Product name must be {MAX_NAME_LENGTH} " \
+                      f"characters or less."
     if not category:
         return False, "category is required."
     if len(category) > MAX_CATEGORY_LENGTH:
-        return False, f"Category must be {MAX_CATEGORY_LENGTH} characters or less."
-    if supplier_id and not (supplier_id[0] == "S" and supplier_id[1:].isdigit()):
+        return False, f"Category must be {MAX_CATEGORY_LENGTH} " \
+                      f"characters or less."
+    if supplier_id and not (
+            supplier_id[0] == "S" and supplier_id[1:].isdigit()):
         return False, "Supplier ID must look like S001"
     if _name_taken(products, name):
         return False, f"A product called '{name}' already exists."
@@ -123,6 +152,9 @@ def add_product(products: list, name: str, category: str, unit_price: float, qua
     return True, product
 
 
+# stk2
+
+
 def is_low_stock(product: dict) -> bool:
     """true if product is at or below reorder level"""
     return product["quantity"] <= product["reorder_level"]
@@ -132,7 +164,8 @@ def search_stock(products: list, keyword: str = "", category: str = "",
                  low_stock_only: bool = False,
                  sort_by: str = "name") -> tuple:
     """STK2 search products and current stock levels.
-    keyword matches part of name or product id, an empty keyword matches everything
+    keyword matches part of name or product id, an empty keyword matches
+    everything
     category must match exactly if given
     low_stock_only keeps only products below or at reorder level
     sort_by is name quantity or price
@@ -145,7 +178,8 @@ def search_stock(products: list, keyword: str = "", category: str = "",
     if sort_by not in SORT_OPTIONS:
         return False, f"sort_by must be one the : {','.join(SORT_OPTIONS)}."
     if len(keyword) > MAX_NAME_LENGTH:
-        return False, f"Search keywords must be {MAX_NAME_LENGTH} characters or less."
+        return False, f"Search keywords must be {MAX_NAME_LENGTH} " \
+                      f"characters or less."
 
     results = []
     for product in products:
@@ -167,3 +201,69 @@ def search_stock(products: list, keyword: str = "", category: str = "",
     else:
         results.sort(key=lambda p: p["name"].lower())
     return True, results
+
+
+# stk3
+
+
+def edit_product(products: list, product_id: str, changes: dict) -> tuple:
+    """STK3 edit a product
+    changes is a dict of field -> new value
+    only fields in EDITABLE_FIELDS can be edited
+    if any change is invalid nothing is changed
+    returns (True, product) or (False, error)
+    """
+    product = _find_product(products, product_id)
+    if product is None or not product["active"]:
+        return False, f"No product with ID '{product_id}'."
+    if not changes:
+        return False, "No changes given."
+    for field in changes:
+        if field not in EDITABLE_FIELDS:
+            if field == "quantity":
+                return False, "Quantity can't be edited directly; " \
+                              "record a stock movement or stock take instead."
+            return False, f"'{field}' can't be edited."
+
+    cleaned = {}
+    for field, value in changes.items():
+        if field in ("name", "category"):
+            value = (value or "").strip()
+            limit = (MAX_NAME_LENGTH if field == "name"
+                     else MAX_CATEGORY_LENGTH)
+            if not value:
+                return False, f"{field.capitalize()} can't be empty."
+            if len(value) > limit:
+                return False, f"{field.capitalize()} must be {limit} " \
+                              f"characters or less."
+            if field == "name" and _name_taken(products, value, product_id):
+                return False, f"A product called {value} already exists. "
+        elif field == "unit_price":
+            value, error = _check_price(value)
+            if error:
+                return False, error
+        elif field == "reorder_level":
+            value, error = _check_whole_number(value, "Reorder level")
+            if error:
+                return False, error
+        elif field == "supplier_id":
+            value = (value or "").strip()
+            if value and not (value[0] == "S" and value[1:].isdigit()):
+                return False, "Supplier ID must look like S001."
+        cleaned[field] = value
+
+    product.update(cleaned)
+    return True, product
+
+
+def remove_product(products: list, product_id: str) -> tuple:
+    """STK3 remove a product by marking it inactive, its history is kept
+    returns (True, product) or (False, error)
+    """
+    product = _find_product(products, product_id)
+    if product is None:
+        return False, f"No product with ID '{product_id}'."
+    if not product["active"]:
+        return False, f"Product '{product_id}' has already been removed."
+    product["active"] = False
+    return True, product
