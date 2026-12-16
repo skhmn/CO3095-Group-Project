@@ -35,9 +35,44 @@ def view_audit_logs() -> None:
     except FileNotFoundError:
         print("No logs found.")
 
+def search_audit_logs() -> None:
+    # Take input for search term
+    query = input("Enter an action, product, date, or other key term:").strip()
+
+    # Prevent empty search
+    if not query:
+        print("Please enter a search term.")
+        return
+
+    try:
+        with open("log.txt", "r", encoding = "utf-8") as file:
+            logs = file.readlines()
+
+        # Find matching entries
+        matching = []
+        for log in logs:
+            if query.lower() in log.lower():
+                matching.append(log.strip())
+
+        if matching:
+            print("\n********* SEARCH RESULTS ***********\n")
+            for log in matching:
+                print(log)
+
+            print(f"\nTotal events found: {len(matching)}")
+
+            print("\n************************************\n")
+
+        else:
+            print("No results found.")
+
+    except FileNotFoundError:
+        print("No log file found.")
+
 """Example cases, used for testing
 
 log_event("STOCK_ADDED", "Keyboard", "Added 20 units")
 log_event("STOCK_REMOVED", "Mouse", "Removed 5 units")
 
 view_audit_logs() """
+
