@@ -1,0 +1,123 @@
+"""STk 1 to STK3: add search, edit or remove products
+ each product is a dictionary, stored in  JSON text file, data/products.json
+"""
+import json
+import os
+
+PRODUCTS_FILE = "data/products.json"
+
+MAX_NAME_LENGTH = 50
+MAX_CATEGORY_LENGTH = 30
+
+FIELDS = ["product_id", "name", "category", "unit_price", "quantity", "reorder_level", "supplier_id", "active"]
+
+
+def load_products(file_path: str) -> list:
+    """loads all products from text file, if file doesn't exist yet returns an empty list"""
+    if not os.path.exists(file_path):
+        return []
+    with open(file_path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_products(products: list, file_path: str) -> None:
+    """saves all products into text file"""
+    folder = os.path.dirname(file_path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+
+    with open(file_path, "w", encoding="utf-8") as f:
+        json.dump([{field: p[field] for field in FIELDS} for p in products],
+                  f, indent=4)
+
+
+def _next_product_id(products: list) -> str:
+    """returns next free ID"""
+    highest = 0
+    for product in products:
+        number = product["product_id"][1:]
+        if number.isdigit():
+            highest = max(highest, int(number))
+    return f"P{highest + 1:03d}"
+
+
+def _name_taken(products: list, name: str, ignore_id: str = "") -> bool:
+    """if an active has this name returns true, not case-sensitive"""
+    for product in products:
+        if (product["active"]
+                and product["product_id"] != ignore_id
+                and product["name"].lower() == name.lower()):
+            return True
+    return False
+
+
+def _check_price(value):
+    """returns (price, None) if valid and (None, error) if not"""
+    if isinstance(value, bool):
+        return None, "Unit price must be a number."
+    try:
+        price = float(value)
+    except (TypeError, ValueError):
+        return None, "Unit price must be a number. "
+    if price < 0:
+        return None, "Unit price can't be negative."
+    return round(price, 2), None
+
+
+def _check_whole_number(value, label: str):
+    """returns (number,None) if its a whole number>=0, otherwise (None,error)"""
+    if isinstance(value, bool):
+        return None, f"{label} must be a whole number."
+    try:
+        number = int(value)
+    except(TypeError, ValueError):
+        return None, f"{label} must be a whole number"
+    if number != float(value):
+        return None, f"{label} must be a whole number"
+    if number < 0:
+        return None, f"{label} can't be negative"
+    return number, None
+
+
+def add_product(products: list, name: str, category: str, unit_price: float, quantity: int, reorder_level: int,
+                supplier_id: str = "") -> tuple:
+    """STK1: add a product. returns (True,product) or (False, error)"""
+    name = (name or "").strip()
+    category = (category or "").strip()
+    supplier_id = (supplier_id or "").strip()
+
+    if not name:
+        return False, "Product name required."
+    if len(name) > MAX_NAME_LENGTH:
+        return False, f"Product name must be {MAX_NAME_LENGTH} characters or less."
+    if not category:
+        return False, "category is required."
+    if len(category) > MAX_CATEGORY_LENGTH:
+        return False, f"Category must be {MAX_CATEGORY_LENGTH} characters or less."
+    if supplier_id and not (supplier_id[0] == "S" and supplier_id[1:].isdigit()):
+        return False, "Supplier ID must look like S001"
+    if _name_taken(products, name):
+        return False, f"A product called '{name}' already exists."
+
+    price, error = _check_price(unit_price)
+    if error:
+        return False, error
+    quantity, error = _check_whole_number(quantity, "Quantity")
+    if error:
+        return False, error
+    reorder_level, error = _check_whole_number(reorder_level, "Reorder level")
+    if error:
+        return False, error
+
+    product = {
+        "product_id": _next_product_id(products),
+        "name": name,
+        "category": category,
+        "unit_price": price,
+        "quantity": quantity,
+        "reorder_level": reorder_level,
+        "supplier_id": supplier_id,
+        "active": True
+    }
+    products.append(product)
+    return True, product
