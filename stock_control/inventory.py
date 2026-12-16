@@ -8,7 +8,7 @@ PRODUCTS_FILE = "data/products.json"
 
 MAX_NAME_LENGTH = 50
 MAX_CATEGORY_LENGTH = 30
-
+SORT_OPTIONS = ("name", "quantity", "price")
 FIELDS = ["product_id", "name", "category", "unit_price", "quantity", "reorder_level", "supplier_id", "active"]
 
 
@@ -121,3 +121,49 @@ def add_product(products: list, name: str, category: str, unit_price: float, qua
     }
     products.append(product)
     return True, product
+
+
+def is_low_stock(product: dict) -> bool:
+    """true if product is at or below reorder level"""
+    return product["quantity"] <= product["reorder_level"]
+
+
+def search_stock(products: list, keyword: str = "", category: str = "",
+                 low_stock_only: bool = False,
+                 sort_by: str = "name") -> tuple:
+    """STK2 search products and current stock levels.
+    keyword matches part of name or product id, an empty keyword matches everything
+    category must match exactly if given
+    low_stock_only keeps only products below or at reorder level
+    sort_by is name quantity or price
+    removed products are not returned
+    returns (True, list of matching products) or (False, error)
+    """
+    keyword = (keyword or "").strip().lower()
+    category = (category or "").strip().lower()
+
+    if sort_by not in SORT_OPTIONS:
+        return False, f"sort_by must be one the : {','.join(SORT_OPTIONS)}."
+    if len(keyword) > MAX_NAME_LENGTH:
+        return False, f"Search keywords must be {MAX_NAME_LENGTH} characters or less."
+
+    results = []
+    for product in products:
+        if not product["active"]:
+            continue
+        if keyword and keyword not in product["name"].lower() \
+                and keyword not in product["product_id"].lower():
+            continue
+        if category and product["category"].lower() != category:
+            continue
+        if low_stock_only and not is_low_stock(product):
+            continue
+        results.append(product)
+
+    if sort_by == "quantity":
+        results.sort(key=lambda p: (p["quantity"], p["name"].lower()))
+    elif sort_by == "price":
+        results.sort(key=lambda p: (p["unit_price"], p["name"].lower()))
+    else:
+        results.sort(key=lambda p: p["name"].lower())
+    return True, results
