@@ -48,7 +48,7 @@ def _name_taken(products: list, name: str, ignore_id: str = "") -> bool:
                 and product["product_id"] != ignore_id
                 and product["name"].lower() == name.lower()):
             return True
-        return False
+    return False
 
 
 def _check_price(value):
