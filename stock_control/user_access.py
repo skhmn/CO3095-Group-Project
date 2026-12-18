@@ -67,4 +67,37 @@ def register_account(users, username, email, password, confirm_password):
 
     return True, "Your account has been created successfully!"
 
+def login_user(users, username, password):
+    username = username.strip().lower()
+
+    if username == "":
+        return False, "Please enter your username"
+
+    if password == "":
+        return False, "Please enter your password"
+
+    for user in users:
+        if user['username'].lower() == username.lower():
+            salt = user['salt']
+            hashpass = password_hash(password, salt)
+
+            password_matching = secrets.compare_digest(
+                hashpass, user['password'])
+
+            if password_matching:
+                return True, "Your login is successful!"
+            else:
+                return False, "You have entered an invalid password or an invalid username"
+
+    return False, "You have entered an invalid username or password"
+
+
+users = []
+
+
+
+
+
+
+
 
