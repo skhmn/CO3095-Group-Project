@@ -1,6 +1,7 @@
 """Purchase orders module, SUP4 to SUP7."""
 import json
 import os
+from datetime import date
 
 ORDERS_FILE = "data/purchase_orders.json"
 
@@ -28,7 +29,48 @@ def create_purchase_order(orders: list, suppliers: list, products: list,
 
     Returns (True, order) or (False, error).
     """
-    pass
+    supplier = None
+    for item in suppliers:
+        if item["supplier_id"] == supplier_id:
+            supplier = item
+    if supplier is None:
+        return False, "Supplier not found"
+    if not supplier["active"]:
+        return False, "Supplier is not active"
+    if len(items) == 0:
+        return False, "The order needs at least one product"
+    order_items = []
+    used_ids = []
+    total = 0
+    for line in items:
+        product = None
+        for p in products:
+            if p["product_id"] == line["product_id"]:
+                product = p
+        if product is None or not product["active"]:
+            return False, "Product not found: " + line["product_id"]
+        if line["product_id"] in used_ids:
+            return (False, "Product repeated in the order: " +
+                    line["product_id"])
+        if line["quantity"] <= 0:
+            return False, "Quantity must be more than 0"
+        used_ids.append(line["product_id"])
+        order_items.append({
+            "product_id": product["product_id"],
+            "quantity": line["quantity"],
+            "unit_price": product["unit_price"]
+        })
+        total = total + line["quantity"] * product["unit_price"]
+    order = {
+        "order_id": "PO" + str(len(orders) + 1).zfill(3),
+        "supplier_id": supplier_id,
+        "items": order_items,
+        "total": round(total, 2),
+        "status": "PENDING",
+        "created": str(date.today())
+    }
+    orders.append(order)
+    return True, order
 
 
 def reorder_suggestions(products: list, suppliers: list,
