@@ -2,6 +2,7 @@
 import json
 import os
 from datetime import date
+from stock_control.inventory import is_low_stock
 
 ORDERS_FILE = "data/purchase_orders.json"
 
@@ -76,7 +77,53 @@ def create_purchase_order(orders: list, suppliers: list, products: list,
 def reorder_suggestions(products: list, suppliers: list,
                         orders: list) -> list:
     """SUP5, Suggest which products need reordering and how many units."""
-    pass
+    high = []
+    medium = []
+    low = []
+    for product in products:
+        if not product["active"]:
+            continue
+        if not is_low_stock(product):
+            continue
+        pending = 0
+        for order in orders:
+            if order["status"] == "PENDING" or order["status"] == "APPROVED":
+                for line in order["items"]:
+                    if line["product_id"] == product["product_id"]:
+                        pending = pending + line["quantity"]
+        stock = product["quantity"] + pending
+        suggested = product["reorder_level"] * 2 - stock
+        if suggested <= 0:
+            continue
+        supplier = None
+        for item in suppliers:
+            if item["supplier_id"] == product["supplier_id"]:
+                supplier = item
+        note = ""
+        if supplier is None:
+            note = "No supplier"
+        elif not supplier["active"]:
+            note = "Supplier inactive"
+        suggestion = {
+            "product_id": product["product_id"],
+            "name": product["name"],
+            "quantity": product["quantity"],
+            "pending": pending,
+            "suggested": suggested,
+            "supplier_id": product["supplier_id"],
+            "urgency": "",
+            "note": note
+        }
+        if product["quantity"] == 0:
+            suggestion["urgency"] = "HIGH"
+            high.append(suggestion)
+        elif product["quantity"] < product["reorder_level"] / 2:
+            suggestion["urgency"] = "MEDIUM"
+            medium.append(suggestion)
+        else:
+            suggestion["urgency"] = "LOW"
+            low.append(suggestion)
+    return high + medium + low
 
 
 def approve_or_cancel_order(orders: list, order_id: str, action: str,
