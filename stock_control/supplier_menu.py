@@ -4,6 +4,12 @@ from stock_control.suppliers import (load_suppliers, save_suppliers,
                                      add_supplier, search_suppliers,
                                      edit_supplier, CATEGORIES)
 
+from stock_control.purchase_orders import (load_purchase_orders,
+                                           save_purchase_orders,
+                                           create_purchase_order,
+                                           ORDERS_FILE)
+from stock_control.inventory import load_products, PRODUCTS_FILE
+
 SUPPLIERS_FILE = "data/suppliers.json"
 
 
@@ -71,6 +77,30 @@ def edit_supplier_option(suppliers: list) -> None:
         print("Error:", result)
 
 
+def create_order_option(suppliers: list) -> None:
+    """Ask the user for the order details and create it."""
+    orders = load_purchase_orders(ORDERS_FILE)
+    products = load_products(PRODUCTS_FILE)
+    supplier_id = input("Supplier id: ")
+    items = []
+    while True:
+        product_id = input("Product id (empty to finish): ")
+        if product_id == "":
+            break
+        quantity = input("Quantity: ")
+        if not quantity.isdigit():
+            print("Quantity must be a number")
+            continue
+        items.append({"product_id": product_id, "quantity": int(quantity)})
+    ok, result = create_purchase_order(orders, suppliers, products,
+                                       supplier_id, items)
+    if ok:
+        save_purchase_orders(orders, ORDERS_FILE)
+        print("Order created:", result["order_id"], "total", result["total"])
+    else:
+        print("Error:", result)
+
+
 def supplier_menu() -> None:
     """Show the supplier menu until the user goes back."""
     suppliers = load_suppliers(SUPPLIERS_FILE)
@@ -79,6 +109,7 @@ def supplier_menu() -> None:
         print("1. Add a supplier")
         print("2. Search suppliers")
         print("3. Edit or deactivate a supplier")
+        print("4. Create a purchase order")
         print("0. Back")
         option = input("Choose an option: ")
         if option == "1":
@@ -87,6 +118,8 @@ def supplier_menu() -> None:
             search_suppliers_option(suppliers)
         elif option == "3":
             edit_supplier_option(suppliers)
+        elif option == "4":
+            create_order_option(suppliers)
         elif option == "0":
             break
         else:
