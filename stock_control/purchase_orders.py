@@ -129,10 +129,32 @@ def reorder_suggestions(products: list, suppliers: list,
 def approve_or_cancel_order(orders: list, order_id: str, action: str,
                             user_role: str) -> tuple:
     """SUP6, Approve or cancel a purchase order.
-
     Returns (True, order) or (False, error).
     """
-    pass
+    order = None
+    for item in orders:
+        if item["order_id"] == order_id:
+            order = item
+    if order is None:
+        return False, "Order not found"
+    if action != "approve" and action != "cancel":
+        return False, "Action must be approve or cancel"
+    if order["status"] == "CANCELLED":
+        return False, "Order is already cancelled"
+    if order["status"] == "RECEIVED":
+        return False, "Order has already been received"
+    if action == "approve":
+        if user_role != "manager":
+            return False, "Only managers can approve orders"
+        if order["status"] == "APPROVED":
+            return False, "Order is already approved"
+        order["status"] = "APPROVED"
+    else:
+        if order["status"] == "APPROVED" and user_role != "manager":
+            return False, "Only managers can cancel approved orders"
+        order["status"] = "CANCELLED"
+    order["updated"] = str(date.today())
+    return True, order
 
 
 def receive_delivery(orders: list, products: list, order_id: str,
