@@ -13,7 +13,9 @@ MOVEMENTS_FILE = "data/movements.json"
 MAX_MOVEMENT_QUANTITY = 100000  # largest amount allowed in one movement
 MAX_STOCK_LEVEL = 1000000  # largest stock a product can hold
 MAX_REFERENCE_LENGTH = 20
+MAX_NOTE_LENGTH = 200
 REFERENCE_PREFIX = ("PO", "DN")  # purchase order, delivery note
+OUTGOING_REASONS = ("sale", "damaged", "expired", "other")
 
 
 # file i/o
@@ -107,6 +109,7 @@ def _make_movement(movements, product, kind, quantity, reference, note,
     movements.append(movement)
     return movement
 
+
 # stk4
 
 
@@ -156,4 +159,62 @@ def record_incoming(products: list, movements: list, product_id: str,
     product["quantity"] += quantity
     movement = _make_movement(movements, product, "incoming", quantity,
                               reference, "", user, when)
+    return True, movement
+
+
+# stk5
+
+
+def record_outgoing(products: list, movements: list, product_id: str,
+                    quantity: int, reason: str, user: str, note: str = "",
+                    when: str = "") -> tuple:
+    """STK5 record stock leaving or written off as damaged
+    product must exist and not be removed
+    quantity must be a whole number 1-MAX_MOVEMENT_QUANTITY
+    and no more than stock on hand so it never goes below 0
+    reason must be one of OUTGOING_REASONS
+    a note is required when reason is damaged, expired or other
+    and can at most be MAX_NOTE_LENGTH characters
+    user who recorded it is required
+    when is date, empty means today and cant be in future
+    movement type = outgoing for a sale, otherwise its the reason
+
+    Returns (True, movement) or (False, error). on error nothing changes
+    after, menu can call is_low_stock to warn user
+    if product has dropped to reorder level
+    """
+    user = (user or "").strip()
+    reason = (reason or "").strip().lower()
+    note = (note or "").strip()
+
+    product = _find_active_product(products, product_id)
+    if product is None:
+        return False, f"No product with ID '{product_id}'."
+    quantity, error = _check_movement_quantity(quantity)
+    if error:
+        return False, error
+    if reason not in OUTGOING_REASONS:
+        return False, ("Reason must be one of: "
+                       f"{', '.join(OUTGOING_REASONS)}.")
+    if reason != "sale" and not note:
+        return False, f"A note is required when the reason is {reason}."
+    if len(note) > MAX_NOTE_LENGTH:
+        return False, (f"Note must be {MAX_NOTE_LENGTH} characters "
+                       "or less.")
+    if not user:
+        return False, "The user recording the stock is required."
+    when, error = _check_date(when)
+    if error:
+        return False, error
+    if quantity > product["quantity"]:
+        return False, (f"Not enough stock: only {product['quantity']}"
+                       " available.")
+
+    if reason == "sale":
+        kind = "outgoing"
+    else:
+        kind = reason
+    product["quantity"] -= quantity
+    movement = _make_movement(movements, product, kind, quantity, "",
+                              note, user, when)
     return True, movement
