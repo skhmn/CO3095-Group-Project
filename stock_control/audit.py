@@ -1,6 +1,6 @@
 from datetime import datetime
 
-def log_event(action, product, details) -> None:
+def log_event(action, product, details, user="None", before = "N/A", after ="N/A") -> None:
     """Logs an event based on actions taken on products.
     For example: "STOCK_REMOVED" "Keyboard" "Removed 5 unites" as parameters."""
 
@@ -8,8 +8,10 @@ def log_event(action, product, details) -> None:
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     # Format the entry
-    log_entry = f"[{timestamp}] {action} | {product} | {details} \n"
-
+    log_entry = (
+        f"[{timestamp}] {action} | {product} | {details} | "
+        f"{user} | {before} | {after}\n"
+    )
     # Append entry to the log file
     with open("log.txt", "a", encoding = "utf-8") as file:
         file.write(log_entry)
@@ -27,8 +29,8 @@ def view_audit_logs() -> None:
         # Display audit logs
         print("\n************* AUDIT LOGS *************\n")
 
-        for log in logs:
-            print(log.strip())
+        for i, logs in enumerate(logs, start=1):
+            print(f"{i}. {logs.strip()}")
 
         print("\n**************************************\n")
 
@@ -120,6 +122,69 @@ def filter_audit_logs() -> None:
         print("No log file found.")
 
 
+def view_audit_details():
+
+    try:
+        with open("log.txt", "r", encoding = "utf-8") as file:
+            logs = [line.strip() for line in file if line.strip()]
+
+        if not logs:
+            print("No audit logs available.")
+            return
+
+        # Display numbered audit entries
+        print("\n***************** SELECT AUDIT ENTRY *****************")
+
+        for index, log in enumerate(logs, start=1):
+            print(f"{index}. {log}")
+
+        # User selects an entry
+        try:
+            select = int(input("\nEnter entry number: "))
+        except ValueError:
+            print("Invalid entry, please enter a valid number")
+            return
+
+        if select < 1 or select > len(logs):
+            print("Invalid entry, please enter a valid number")
+            return
+
+        # Get entry
+        selected_log = logs[select-1]
+
+        # Split timestamp from information
+        timestamp_split = selected_log.split("] ", 1)
+
+        if len(timestamp_split) != 2:
+            print("Invalid audit log format")
+            return
+        timestamp = timestamp_split[0].replace("[", "", 1)
+
+        # Get other fields
+        fields = timestamp_split[1].split(" | ", 5)
+
+        if len(fields) != 6:
+            print("Audit missing details")
+            return
+
+        action, product, details, user, before, after = fields
+
+        # Display full audit
+        print("\n***************** ENTRY DETAILS *****************\n")
+
+        print(f"Date/Time:    {timestamp}")
+        print(f"User:         {user}")
+        print(f"Event Type:   {action}")
+        print(f"Product:      {product}")
+        print(f"Description:  {details}")
+        print(f"Before Value: {before}")
+        print(f"After Value:  {after}")
+
+        print("")
+
+    except FileNotFoundError:
+        print("No log file found.")
+        print("*************************************************")
 
 
 """Example cases, used for testing
@@ -130,5 +195,5 @@ log_event("STOCK_REMOVED", "Mouse", "Removed 5 units")
 view_audit_logs()
 
 search_audit_logs()
-filter_audit_logs() """
-
+filter_audit_logs()
+view_audit_details()"""
