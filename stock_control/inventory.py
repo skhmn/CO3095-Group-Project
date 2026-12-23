@@ -3,7 +3,7 @@
 """
 import json
 import os
-import audit
+from stock_control import audit
 
 PRODUCTS_FILE = "data/products.json"
 
@@ -153,7 +153,7 @@ def add_product(products: list, name: str, category: str, unit_price: float,
     audit.log_event(
         action="PRODUCT_CREATED",
         product=product["name"],
-        details = f"Product ID: {product["product_id"]}",
+        details = f"Product ID: {product['product_id']}",
         user = "",
         before = "N/A",
         after = str(product)
@@ -223,9 +223,11 @@ def edit_product(products: list, product_id: str, changes: dict) -> tuple:
     returns (True, product) or (False, error)
     """
     product = _find_product(products, product_id)
-    before_state = product # save unchanged product state to log changes
     if product is None or not product["active"]:
         return False, f"No product with ID '{product_id}'."
+
+    before_state = dict(product) # save old state
+
     if not changes:
         return False, "No changes given."
     for field in changes:
@@ -266,7 +268,7 @@ def edit_product(products: list, product_id: str, changes: dict) -> tuple:
     audit.log_event(
         action = "EDIT_PRODUCT",
         product = product["name"],
-        details = f"Product ID: {product["product_id"]}",
+        details = f"Product ID: {product['product_id']}",
         user = "",
         before = str(before_state),
         after = str(product)
@@ -279,9 +281,11 @@ def remove_product(products: list, product_id: str) -> tuple:
     returns (True, product) or (False, error)
     """
     product = _find_product(products, product_id)
-    before_state = product
     if product is None:
         return False, f"No product with ID '{product_id}'."
+
+    before_state = dict(product)
+
     if not product["active"]:
         return False, f"Product '{product_id}' has already been removed."
     product["active"] = False
@@ -289,7 +293,7 @@ def remove_product(products: list, product_id: str) -> tuple:
     audit.log_event(
         action = "REMOVE_PRODUCT",
         product = product["name"],
-        details = f"Product ID: {product["product_id"]}",
+        details = f"Product ID: {product['product_id']}",
         user = "",
         before = str(before_state),
         after = str(product)
