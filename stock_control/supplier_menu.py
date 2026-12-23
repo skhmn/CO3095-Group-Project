@@ -1,4 +1,4 @@
-"""supplier menu, text interface for SUP1 to SUP5."""
+"""supplier menu, text interface for SUP1 to SUP6."""
 
 from stock_control.suppliers import (load_suppliers, save_suppliers,
                                      add_supplier, search_suppliers,
@@ -8,6 +8,7 @@ from stock_control.purchase_orders import (load_purchase_orders,
                                            save_purchase_orders,
                                            create_purchase_order,
                                            reorder_suggestions,
+                                           approve_or_cancel_order,
                                            ORDERS_FILE)
 from stock_control.inventory import load_products, PRODUCTS_FILE
 
@@ -115,6 +116,24 @@ def reorder_option(suppliers: list) -> None:
               "| order:", item["suggested"], item["note"])
 
 
+def approve_or_cancel_option() -> None:
+    """Show the open orders and approve or cancel one."""
+    orders = load_purchase_orders(ORDERS_FILE)
+    for order in orders:
+        if order["status"] == "PENDING" or order["status"] == "APPROVED":
+            print(order["order_id"], order["supplier_id"],
+                  order["total"], order["status"])
+    order_id = input("Order id: ")
+    action = input("Action (approve/cancel): ")
+    user_role = input("Your role (manager/staff): ")
+    ok, result = approve_or_cancel_order(orders, order_id, action, user_role)
+    if ok:
+        save_purchase_orders(orders, ORDERS_FILE)
+        print("Order", result["order_id"], "is now", result["status"])
+    else:
+        print("Error:", result)
+
+
 def supplier_menu() -> None:
     """Show the supplier menu until the user goes back."""
     suppliers = load_suppliers(SUPPLIERS_FILE)
@@ -125,6 +144,7 @@ def supplier_menu() -> None:
         print("3. Edit or deactivate a supplier")
         print("4. Create a purchase order")
         print("5. Reorder suggestions")
+        print("6. Approve or cancel an order")
         print("0. Back")
         option = input("Choose an option: ")
         if option == "1":
@@ -137,6 +157,8 @@ def supplier_menu() -> None:
             create_order_option(suppliers)
         elif option == "5":
             reorder_option(suppliers)
+        elif option == "6":
+            approve_or_cancel_option()
         elif option == "0":
             break
         else:
