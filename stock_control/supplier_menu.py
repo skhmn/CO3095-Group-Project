@@ -1,4 +1,4 @@
-"""supplier menu, text interface for SUP1 to SUP3."""
+"""supplier menu, text interface for SUP1 to SUP5."""
 
 from stock_control.suppliers import (load_suppliers, save_suppliers,
                                      add_supplier, search_suppliers,
@@ -7,6 +7,7 @@ from stock_control.suppliers import (load_suppliers, save_suppliers,
 from stock_control.purchase_orders import (load_purchase_orders,
                                            save_purchase_orders,
                                            create_purchase_order,
+                                           reorder_suggestions,
                                            ORDERS_FILE)
 from stock_control.inventory import load_products, PRODUCTS_FILE
 
@@ -101,6 +102,19 @@ def create_order_option(suppliers: list) -> None:
         print("Error:", result)
 
 
+def reorder_option(suppliers: list) -> None:
+    """Show the products that need reordering."""
+    orders = load_purchase_orders(ORDERS_FILE)
+    products = load_products(PRODUCTS_FILE)
+    suggestions = reorder_suggestions(products, suppliers, orders)
+    if len(suggestions) == 0:
+        print("No products need reordering")
+    for item in suggestions:
+        print(item["urgency"], item["product_id"], item["name"],
+              "| stock:", item["quantity"], "| incoming:", item["pending"],
+              "| order:", item["suggested"], item["note"])
+
+
 def supplier_menu() -> None:
     """Show the supplier menu until the user goes back."""
     suppliers = load_suppliers(SUPPLIERS_FILE)
@@ -110,6 +124,7 @@ def supplier_menu() -> None:
         print("2. Search suppliers")
         print("3. Edit or deactivate a supplier")
         print("4. Create a purchase order")
+        print("5. Reorder suggestions")
         print("0. Back")
         option = input("Choose an option: ")
         if option == "1":
@@ -120,6 +135,8 @@ def supplier_menu() -> None:
             edit_supplier_option(suppliers)
         elif option == "4":
             create_order_option(suppliers)
+        elif option == "5":
+            reorder_option(suppliers)
         elif option == "0":
             break
         else:
