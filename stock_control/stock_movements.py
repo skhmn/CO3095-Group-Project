@@ -8,6 +8,9 @@ import json
 import os
 from datetime import date
 
+from stock_control.inventory import is_low_stock
+
+
 MOVEMENTS_FILE = "data/movements.json"
 
 MAX_MOVEMENT_QUANTITY = 100000  # largest amount allowed in one movement
@@ -16,12 +19,14 @@ MAX_REFERENCE_LENGTH = 20
 MAX_NOTE_LENGTH = 200
 REFERENCE_PREFIX = ("PO", "DN")  # purchase order, delivery note
 OUTGOING_REASONS = ("sale", "damaged", "expired", "other")
+ALERT_LEVELS = ("all", "out", "critical", "low")
+SEVERITY_ORDER = {"out": 0, "critical": 1, "low": 2}
 
 
 # file i/o
 
 def load_movements(file_path: str) -> list:
-    """"load all movement from text file
+    """load all movement from text file
     return empty list if file doesnt exist
     """
     if not os.path.exists(file_path):
@@ -94,7 +99,7 @@ def _check_date(value):
 
 def _make_movement(movements, product, kind, quantity, reference, note,
                    user, when):
-    """"build movement, add to list and return it"""
+    """build movement, add to list and return it"""
     movement = {
         "movement_id": _next_movement_id(movements),
         "product_id": product["product_id"],
@@ -218,3 +223,64 @@ def record_outgoing(products: list, movements: list, product_id: str,
     movement = _make_movement(movements, product, kind, quantity, "",
                               note, user, when)
     return True, movement
+
+
+# STK6
+
+def get_low_stock_alerts(products: list, category: str = "",
+                         supplier_id: str = "",
+                         level: str = "all") -> tuple:
+    """STK6 list products at or below reorder level
+    each alert has a severity:
+    "out" quantity is 0
+    "critical" quantity is at or below half reorder level
+    "low" quantity is at or below reorder level
+    category and supplier_id, if given, filter alerts (case-insensitive)
+    level is "all" or one severity, to show only that severity
+    removed products never raise alerts
+    suggested_order is how many to order to get back to twice the
+    reorder level(at least 1)
+    alerts sorted most urgent first, then by name.
+
+    Returns (True, list of alerts) or (False, error)
+    """
+    category = (category or "").strip().lower()
+    supplier_id = (supplier_id or "").strip().upper()
+    level = (level or "").strip().lower()
+
+    if level not in ALERT_LEVELS:
+        return False, f"Level must be one of: {', '.join(ALERT_LEVELS)}."
+
+    alerts = []
+    for product in products:
+        if not product["active"]:
+            continue
+        if category and product["category"].lower() != category:
+            continue
+        if supplier_id and product["supplier_id"].upper() != supplier_id:
+            continue
+        if not is_low_stock(product):
+            continue
+
+        if product["quantity"] == 0:
+            severity = "out"
+        elif product["quantity"] <= product["reorder_level"] // 2:
+            severity = "critical"
+        else:
+            severity = "low"
+        if level != "all" and severity != level:
+            continue
+
+        alerts.append({
+            "product_id": product["product_id"],
+            "name": product["name"],
+            "quantity": product["quantity"],
+            "reorder_level": product["reorder_level"],
+            "severity": severity,
+            "suggested_order": max(
+                product["reorder_level"] * 2 - product["quantity"], 1),
+        })
+
+    alerts.sort(key=lambda a: (SEVERITY_ORDER[a["severity"]],
+                               a["name"].lower()))
+    return True, alerts
