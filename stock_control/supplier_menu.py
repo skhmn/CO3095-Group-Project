@@ -12,6 +12,8 @@ from stock_control.purchase_orders import (load_purchase_orders,
                                            ORDERS_FILE)
 from stock_control.inventory import load_products, PRODUCTS_FILE
 
+from stock_control import audit
+
 SUPPLIERS_FILE = "data/suppliers.json"
 
 
@@ -31,6 +33,14 @@ def add_supplier_option(suppliers: list) -> None:
     if ok:
         save_suppliers(suppliers, SUPPLIERS_FILE)
         print("Supplier added with id", result["supplier_id"])
+        audit.log_event(
+            action="ADD_SUPPLIER",
+            product=result['name'],
+            details=result['supplier_id'],
+            user="",
+            before="N/A",
+            after=result
+        )
     else:
         print("Error:", result)
 
@@ -71,10 +81,22 @@ def edit_supplier_option(suppliers: list) -> None:
         changes["active"] = True
     elif active == "n":
         changes["active"] = False
+
+    # save state before update for logs
+    before_state = next((dict(s) for s in suppliers if s["supplier_id"] == supplier_id), None)
+
     ok, result = edit_supplier(suppliers, supplier_id, changes)
     if ok:
         save_suppliers(suppliers, SUPPLIERS_FILE)
         print("Supplier updated:", result["supplier_id"])
+        audit.log_event(
+            action="EDIT_SUPPLIER",
+            product=result['name'],
+            details=result['supplier_id'],
+            user="",
+            before=before_state,
+            after=result
+        )
     else:
         print("Error:", result)
 
