@@ -87,10 +87,10 @@ def reorder_suggestions(products: list, suppliers: list,
             continue
         pending = 0
         for order in orders:
-            if order["status"] == "PENDING" or order["status"] == "APPROVED":
+            if order["status"] in ("PENDING", "APPROVED", "PARTIAL"):
                 for line in order["items"]:
                     if line["product_id"] == product["product_id"]:
-                        pending = pending + line["quantity"]
+                        pending = pending + line["quantity"] - line.get("received", 0)
         stock = product["quantity"] + pending
         suggested = product["reorder_level"] * 2 - stock
         if suggested <= 0:
