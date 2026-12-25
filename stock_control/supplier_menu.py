@@ -1,4 +1,4 @@
-"""supplier menu, text interface for SUP1 to SUP6."""
+"""supplier menu, text interface for SUP1 to SUP7."""
 
 from stock_control.suppliers import (load_suppliers, save_suppliers,
                                      add_supplier, search_suppliers,
@@ -9,8 +9,10 @@ from stock_control.purchase_orders import (load_purchase_orders,
                                            create_purchase_order,
                                            reorder_suggestions,
                                            approve_or_cancel_order,
+                                           receive_delivery,
                                            ORDERS_FILE)
-from stock_control.inventory import load_products, PRODUCTS_FILE
+from stock_control.inventory import (load_products, save_products,
+                                     PRODUCTS_FILE)
 
 from stock_control import audit
 
@@ -156,6 +158,36 @@ def approve_or_cancel_option() -> None:
         print("Error:", result)
 
 
+def receive_delivery_option() -> None:
+    """Show the approved orders and record a delivery."""
+    orders = load_purchase_orders(ORDERS_FILE)
+    products = load_products(PRODUCTS_FILE)
+    for order in orders:
+        if order["status"] == "APPROVED" or order["status"] == "PARTIAL":
+            print(order["order_id"], order["supplier_id"], order["status"])
+            for line in order["items"]:
+                print("   ", line["product_id"], "ordered:",
+                      line["quantity"], "received:", line.get("received", 0))
+    order_id = input("Order id: ")
+    received_items = {}
+    while True:
+        product_id = input("Product id (empty to finish): ")
+        if product_id == "":
+            break
+        quantity = input("Quantity received: ")
+        if not quantity.isdigit():
+            print("Quantity must be a number")
+            continue
+        received_items[product_id] = int(quantity)
+    ok, result = receive_delivery(orders, products, order_id, received_items)
+    if ok:
+        save_purchase_orders(orders, ORDERS_FILE)
+        save_products(products, PRODUCTS_FILE)
+        print("Order", result["order_id"], "is now", result["status"])
+    else:
+        print("Error:", result)
+
+
 def supplier_menu() -> None:
     """Show the supplier menu until the user goes back."""
     suppliers = load_suppliers(SUPPLIERS_FILE)
@@ -167,6 +199,7 @@ def supplier_menu() -> None:
         print("4. Create a purchase order")
         print("5. Reorder suggestions")
         print("6. Approve or cancel an order")
+        print("7. Receive a delivery")
         print("0. Back")
         option = input("Choose an option: ")
         if option == "1":
@@ -181,6 +214,8 @@ def supplier_menu() -> None:
             reorder_option(suppliers)
         elif option == "6":
             approve_or_cancel_option()
+        elif option == "7":
+            receive_delivery_option()
         elif option == "0":
             break
         else:
