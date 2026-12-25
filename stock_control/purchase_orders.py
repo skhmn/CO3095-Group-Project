@@ -160,7 +160,48 @@ def approve_or_cancel_order(orders: list, order_id: str, action: str,
 def receive_delivery(orders: list, products: list, order_id: str,
                      received_items: dict) -> tuple:
     """SUP7, Receive a purchase order delivery and update stock.
-
     Returns (True, order) or (False, error).
     """
-    pass
+    order = None
+    for item in orders:
+        if item["order_id"] == order_id:
+            order = item
+    if order is None:
+        return False, "Order not found"
+    if order["status"] != "APPROVED" and order["status"] != "PARTIAL":
+        return False, "Only approved orders can be received"
+    if len(received_items) == 0:
+        return False, "No products received"
+    to_apply = []
+    for product_id, quantity in received_items.items():
+        line = None
+        for item in order["items"]:
+            if item["product_id"] == product_id:
+                line = item
+        if line is None:
+            return False, "Product not in this order: " + product_id
+        if quantity <= 0:
+            return False, "Quantity must be more than 0"
+        missing = line["quantity"] - line.get("received", 0)
+        if quantity > missing:
+            return False, "More units than ordered: " + product_id
+        product = None
+        for p in products:
+            if p["product_id"] == product_id:
+                product = p
+        if product is None:
+            return False, "Product not found: " + product_id
+        to_apply.append([line, product, quantity])
+    for line, product, quantity in to_apply:
+        line["received"] = line.get("received", 0) + quantity
+        product["quantity"] = product["quantity"] + quantity
+    complete = True
+    for line in order["items"]:
+        if line.get("received", 0) < line["quantity"]:
+            complete = False
+    if complete:
+        order["status"] = "RECEIVED"
+        order["received_date"] = str(date.today())
+    else:
+        order["status"] = "PARTIAL"
+    return True, order
