@@ -23,38 +23,47 @@ class TestSearchSuppliersEquivalence(unittest.TestCase):
             ids.append(supplier["supplier_id"])
         return ids
 
+    # class: empty keyword, returns all active
     def test_empty_keyword(self):
         results = search_suppliers(self.suppliers, "", "", False)
         self.assertEqual(self.get_ids(results), ["S001", "S002"])
 
+    # class: keyword in the name
     def test_keyword_in_name(self):
         results = search_suppliers(self.suppliers, "world", "", False)
         self.assertEqual(self.get_ids(results), ["S002"])
 
+    # class: keyword in the email
     def test_keyword_in_email(self):
         results = search_suppliers(self.suppliers, "sales", "", False)
         self.assertEqual(self.get_ids(results), ["S002"])
 
+    # class: keyword in the phone
     def test_keyword_in_phone(self):
         results = search_suppliers(self.suppliers, "0787", "", False)
         self.assertEqual(self.get_ids(results), ["S001"])
 
+    # class: keyword is the id
     def test_keyword_is_id(self):
         results = search_suppliers(self.suppliers, "s002", "", False)
         self.assertEqual(self.get_ids(results), ["S002"])
 
+    # class: keyword without results
     def test_keyword_not_found(self):
         results = search_suppliers(self.suppliers, "zzz", "", False)
         self.assertEqual(self.get_ids(results), [])
 
+    # class: category with suppliers
     def test_category_found(self):
         results = search_suppliers(self.suppliers, "", "food", False)
         self.assertEqual(self.get_ids(results), ["S001"])
 
+    # class: category without suppliers
     def test_category_not_found(self):
         results = search_suppliers(self.suppliers, "", "toys", False)
         self.assertEqual(self.get_ids(results), [])
 
+    # class: include inactive suppliers
     def test_include_inactive(self):
         results = search_suppliers(self.suppliers, "", "", True)
         self.assertEqual(self.get_ids(results), ["S001", "S002", "S003"])
