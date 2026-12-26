@@ -1,4 +1,4 @@
-"""supplier menu, text interface for SUP1 to SUP8."""
+"""supplier menu, text interface for SUP1 to SUP9."""
 
 from stock_control.suppliers import (load_suppliers, save_suppliers,
                                      add_supplier, search_suppliers,
@@ -15,7 +15,8 @@ from stock_control.purchase_orders import (load_purchase_orders,
 from stock_control.inventory import (load_products, save_products,
                                      PRODUCTS_FILE)
 
-from stock_control.supplier_reports import supplier_performance_report
+from stock_control.supplier_reports import (supplier_performance_report,
+                                            purchase_spending_report)
 
 from stock_control import audit
 
@@ -208,6 +209,23 @@ def performance_report_option(suppliers: list) -> None:
     print("Rating:", result["rating"])
 
 
+def spending_report_option() -> None:
+    """Show the purchase spending between two dates."""
+    orders = load_purchase_orders(ORDERS_FILE)
+    start_date = input("Start date (YYYY-MM-DD): ")
+    end_date = input("End date (YYYY-MM-DD): ")
+    group_by = input("Group by (supplier/month): ")
+    ok, result = purchase_spending_report(orders, start_date, end_date,
+                                          group_by)
+    if not ok:
+        print("Error:", result)
+        return
+    print("\nTotal spent:", result["total"])
+    for key in result["groups"]:
+        print(key, ":", result["groups"][key])
+    print("Top spending:", result["top"])
+
+
 def supplier_menu() -> None:
     """Show the supplier menu until the user goes back."""
     suppliers = load_suppliers(SUPPLIERS_FILE)
@@ -221,6 +239,7 @@ def supplier_menu() -> None:
         print("6. Approve or cancel an order")
         print("7. Receive a delivery")
         print("8. Supplier performance report")
+        print("9. Purchase spending report")
         print("0. Back")
         option = input("Choose an option: ")
         if option == "1":
@@ -239,6 +258,8 @@ def supplier_menu() -> None:
             receive_delivery_option()
         elif option == "8":
             performance_report_option(suppliers)
+        elif option == "9":
+            spending_report_option()
         elif option == "0":
             break
         else:
