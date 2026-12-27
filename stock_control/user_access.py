@@ -2,30 +2,52 @@ import json
 import os
 import secrets
 import hashlib
+
 users_file = os.path.dirname(__file__) + "/users.json"
+
+user_roles = ["admin", "supervisor", "employee"]
 
 
 def load_users(path):
+    """Loads any registered users from JSON file."""
+
+    # If no accounts exist, an empty list will be returned.
     if not os.path.exists(path):
         return []
 
+    # Reads existing accounts
     with open(path, 'r') as f:
         users = json.load(f)
+
     return users
 
 
 def save_users(users, path):
+    """Saves any registered users to JSON file."""
+
     with open(path, 'w') as f:
         json.dump(users, f)
 
+
 def password_hash(password, salt):
+    """Generates a salted password hash."""
+
+    # Hashes the password using SHA-256
     hashpass = hashlib.pbkdf2_hmac(
-        'sha256', password.encode('utf-8'), salt.encode('utf-8'), 300000)
+        'sha256', password.encode('utf-8'),
+        salt.encode('utf-8'), 300000,
+    )
+
+    # Converts the hash into a hexadecimal string
     return hashpass.hex()
 
 
 def register_account(users, username, email, password, confirm_password):
+    """Registers a new user."""
 
+    username = username.strip().lower()
+
+    # Checks if a username is already taken.
     for user in users:
         if user['username'].lower() == username.lower():
             return False, "Username already exists"
@@ -38,30 +60,42 @@ def register_account(users, username, email, password, confirm_password):
 
     email = email.strip().lower()
 
+    # Basic check that an email address was entered
     if "@" not in email:
         return False, " The email address must be a valid email address"
 
+    # Ensures only one user per email.
     for user in users:
         if user['email'].lower() == email.lower():
             return False, "The chosen email address already exists"
 
+    # Checks whether the two passwords match.
     if password != confirm_password:
         return False, "The passwords do not match"
 
+    # Prevents users from only using letters.
     if password.isalpha():
         return False, "Password must not just contain alphabetical characters"
 
     if len(password) < 7:
         return False, "Your password must be at least 7 characters long"
 
+    # Hashes the password using a randomly generated salt.
     salt = secrets.token_urlsafe(16)
     hashpass = password_hash(password, salt)
+
+    # First user will be the admin, everyone else employee by default.
+    if len(users) == 0:
+        role = "admin"
+    else:
+        role = "employee"
 
     new_user = {
         'username': username,
         'email': email,
         'password': hashpass,
         'salt': salt,
+        'role': role,
     }
 
     users.append(new_user)
@@ -69,7 +103,9 @@ def register_account(users, username, email, password, confirm_password):
 
     return True, "Your account has been created successfully!"
 
+
 def login_user(users, username, password):
+    """Checks the details entered for a registered user."""
     username = username.strip().lower()
 
     if username == "":
@@ -78,22 +114,31 @@ def login_user(users, username, password):
     if password == "":
         return False, "Please enter your password"
 
+    # Looks for an account with the provided username
     for user in users:
         if user['username'].lower() == username.lower():
+
+            # Hashes the entered password using the original salt.
             salt = user['salt']
             hashpass = password_hash(password, salt)
 
             password_matching = secrets.compare_digest(
-                hashpass, user['password'])
+                hashpass, user['password'],
+            )
 
             if password_matching:
                 return True, "Your login is successful!"
             else:
-                return False, "You have entered an invalid password or an invalid username"
+                return False, ("You have entered an invalid password or an invalid "
+                               "username")
 
+    # Provides an error message if the username wasn't found
     return False, "You have entered an invalid username or password"
 
+
 def account_update(username, new_username, users, new_email):
+    """Allows an existing user to update their username or email address."""
+
     username = username.strip().lower()
     new_username = new_username.strip().lower()
     new_email = new_email.strip().lower()
@@ -115,6 +160,7 @@ def account_update(username, new_username, users, new_email):
             if user['email'].lower() == new_email.lower():
                 return False, "This email address already exists"
 
+    # Finds the account and replaces old details with the new details.
     for user in users:
         if user['username'].lower() == username:
             user['username'] = new_username
@@ -125,12 +171,17 @@ def account_update(username, new_username, users, new_email):
 
     return False, "Your account could not be found"
 
-def change_password(users, username, new_password, old_password, confirm_password):
+
+def change_password(users, username, new_password, old_password,
+                    confirm_password):
+    """Checks the current password then replaces it with the new password"""
+
     username = username.strip().lower()
 
     if new_password != confirm_password:
         return False, "The entered passwords do not match"
 
+    # Stops users from using their current password again.
     if old_password == new_password:
         return False, "Your new password can not match the old password"
 
@@ -145,7 +196,8 @@ def change_password(users, username, new_password, old_password, confirm_passwor
             hashpass = password_hash(old_password, user['salt'])
 
             password_match = secrets.compare_digest(
-                hashpass, user['password'])
+                hashpass, user['password'],
+            )
 
             if not password_match:
                 return False, "The password you have entered is incorrect"
@@ -161,12 +213,37 @@ def change_password(users, username, new_password, old_password, confirm_passwor
 
     return False, "Your account could not be located"
 
+
+def role_assign(users, current_user, new_role, username):
+    """Allows admin users to assign roles of other users."""
+
+    username = username.strip().lower()
+    new_role = new_role.strip().lower()
+
+    # Checks that a requested role exists.
+    if new_role not in user_roles:
+        return False, "The role does not exist"
+
+    # Ensures only admins can assign roles
+    if current_user['role'] != "admin":
+        return False, "You must be an admin to assign roles"
+
+    # Prevents admins from changing their own role.
+    if current_user['username'].lower() == username.lower():
+        return False, "You are unable to change your own role"
+
+    # Searches the account requiring a change of role.
+    for user in users:
+        if user['username'].strip().lower() == username.lower():
+
+            # Changes the role and saves it.
+            user['role'] = new_role
+            save_users(users, users_file)
+            return True, "Your role has been assigned successfully!"
+
+    return False, "The user could not be found"
+
+
+# Loads existing users accounts.
 users = load_users(users_file)
-
-
-
-
-
-
-
 
