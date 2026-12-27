@@ -1,4 +1,4 @@
-"""supplier menu, text interface for SUP1 to SUP7."""
+"""supplier menu, text interface for SUP1 to SUP8."""
 
 from stock_control.suppliers import (load_suppliers, save_suppliers,
                                      add_supplier, search_suppliers,
@@ -11,8 +11,11 @@ from stock_control.purchase_orders import (load_purchase_orders,
                                            approve_or_cancel_order,
                                            receive_delivery,
                                            ORDERS_FILE)
+
 from stock_control.inventory import (load_products, save_products,
                                      PRODUCTS_FILE)
+
+from stock_control.supplier_reports import supplier_performance_report
 
 from stock_control import audit
 
@@ -188,6 +191,23 @@ def receive_delivery_option() -> None:
         print("Error:", result)
 
 
+def performance_report_option(suppliers: list) -> None:
+    """Show the performance report of a supplier."""
+    orders = load_purchase_orders(ORDERS_FILE)
+    supplier_id = input("Supplier id: ")
+    ok, result = supplier_performance_report(suppliers, orders, supplier_id)
+    if not ok:
+        print("Error:", result)
+        return
+    print("\nReport for", result["supplier_id"], result["name"])
+    print("Total orders:", result["total_orders"])
+    print("Received:", result["received"])
+    print("On time:", result["on_time"], "| Late:", result["late"])
+    print("Partial:", result["partial"], "| Cancelled:", result["cancelled"])
+    print("On time rate:", result["on_time_rate"], "%")
+    print("Rating:", result["rating"])
+
+
 def supplier_menu() -> None:
     """Show the supplier menu until the user goes back."""
     suppliers = load_suppliers(SUPPLIERS_FILE)
@@ -200,6 +220,7 @@ def supplier_menu() -> None:
         print("5. Reorder suggestions")
         print("6. Approve or cancel an order")
         print("7. Receive a delivery")
+        print("8. Supplier performance report")
         print("0. Back")
         option = input("Choose an option: ")
         if option == "1":
@@ -216,6 +237,8 @@ def supplier_menu() -> None:
             approve_or_cancel_option()
         elif option == "7":
             receive_delivery_option()
+        elif option == "8":
+            performance_report_option(suppliers)
         elif option == "0":
             break
         else:
