@@ -2,6 +2,7 @@ import json
 import os
 import secrets
 import hashlib
+from urllib import request
 
 users_file = os.path.dirname(__file__) + "/users.json"
 
@@ -145,8 +146,10 @@ def register_account(users, username, email, password, confirm_password):
     # First user will be the admin, everyone else employee by default.
     if len(users) == 0:
         role = "admin"
+        status = "approved"
     else:
         role = "employee"
+        status = "pending"
 
     new_user = {
         'username': username,
@@ -154,12 +157,18 @@ def register_account(users, username, email, password, confirm_password):
         'password': hashpass,
         'salt': salt,
         'role': role,
+        'status': status,
     }
 
     users.append(new_user)
     save_users(users, users_file)
 
-    return True, "Your account has been created successfully!"
+    if status == "approved":
+        return True, "Your account has been created successfully!"
+    else:
+        return True, "Your account is awaiting verification"
+
+
 
 
 def login_user(users, username, password):
@@ -185,6 +194,8 @@ def login_user(users, username, password):
             )
 
             if password_matching:
+                if user.get('status') != "approved":
+                    return False, "Your account has not been verified!"
                 return True, "Your login is successful!"
             else:
                 return False, ("You have entered an invalid password or an invalid "
@@ -326,8 +337,43 @@ def authenticate_user(users, username, password):
             hashpass = password_hash(password, user['salt'])
 
             if secrets.compare_digest(hashpass, user['password']):
+                if user.get('status') != "approved":
+                    return None
                 return user
     return None
+
+def registration_approval(users, current_user, username, decision):
+    """Approves or rejects a user's pending registration"""
+    username = username.strip().lower()
+    decision = decision.strip().lower()
+
+    if decision == "approve":
+        request = ("approve_registration")
+        status = "approved"
+    elif decision == "reject":
+        request = ("reject_registration")
+        status = "rejected"
+    else:
+        return False, "Please choose to approve or reject this registration!"
+
+    # Checks whether the user is an admin
+    if not permission_check(current_user, request):
+        return False, "You must be an admin to approve or reject this registration!"
+
+    for user in users:
+        if user['username'].lower() != username.lower():
+            continue
+        if user.get('status') != "pending":
+            return False, "This account is currently not pending!"
+
+        # Saves the decision to either allow or restrict the account.
+        user['status'] = status
+        save_users(users, users_file)
+        return True, "The registration status has been updated successfully!"
+    return False, "User could not be found"
+
+
+
 
 # Loads existing users accounts.
 users = load_users(users_file)
