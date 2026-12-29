@@ -39,6 +39,8 @@ permission = {
         "reject_registration",
         "remove_product",
         "role_assign",
+        "supplier_performance_report",
+        "purchase_spending_report"
     ],
     "supervisor": [
         "search_suppliers",
@@ -58,6 +60,8 @@ permission = {
         "view_audit_logs",
         "filter_audit_logs",
         "view_audit_details",
+        'supplier_performance_report',
+        'purchase_spending_report'
     ],
 }
 
