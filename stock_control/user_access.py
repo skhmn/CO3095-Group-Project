@@ -7,6 +7,60 @@ users_file = os.path.dirname(__file__) + "/users.json"
 
 user_roles = ["admin", "supervisor", "employee"]
 
+permission = {
+    "employee": [
+        "search_suppliers",
+        "get_low_stock_alerts",
+        "reorder_suggestions",
+        "receive_delivery",
+        "search_stock",
+        "record_incoming",
+        "record_outgoing",
+    ],
+    "admin": [
+        "search_suppliers",
+        "get_low_stock_alerts",
+        "reorder_suggestions",
+        "receive_delivery",
+        "search_stock",
+        "record_incoming",
+        "record_outgoing",
+        "add_product",
+        "edit_product",
+        "edit_supplier",
+        "add_supplier",
+        "create_purchase_order",
+        "approve_or_cancel_order",
+        "search_audit_logs",
+        "view_audit_logs",
+        "filter_audit_logs",
+        "view_audit_details",
+        "approve_registration",
+        "reject_registration",
+        "remove_product",
+        "role_assign",
+    ],
+    "supervisor": [
+        "search_suppliers",
+        "get_low_stock_alerts",
+        "reorder_suggestions",
+        "receive_delivery",
+        "search_stock",
+        "record_incoming",
+        "record_outgoing",
+        "add_product",
+        "edit_product",
+        "edit_supplier",
+        "add_supplier",
+        "create_purchase_order",
+        "approve_or_cancel_order",
+        "search_audit_logs",
+        "view_audit_logs",
+        "filter_audit_logs",
+        "view_audit_details",
+    ],
+}
+
 
 def load_users(path):
     """Loads any registered users from JSON file."""
@@ -172,8 +226,10 @@ def account_update(username, new_username, users, new_email):
     return False, "Your account could not be found"
 
 
-def change_password(users, username, new_password, old_password,
-                    confirm_password):
+def change_password(
+    users, username, new_password, old_password,
+    confirm_password,
+):
     """Checks the current password then replaces it with the new password"""
 
     username = username.strip().lower()
@@ -225,7 +281,7 @@ def role_assign(users, current_user, new_role, username):
         return False, "The role does not exist"
 
     # Ensures only admins can assign roles
-    if current_user['role'] != "admin":
+    if not permission_check(current_user, "role_assign"):
         return False, "You must be an admin to assign roles"
 
     # Prevents admins from changing their own role.
@@ -243,6 +299,31 @@ def role_assign(users, current_user, new_role, username):
 
     return False, "The user could not be found"
 
+
+def permission_check(current_user, request):
+    """Checks if the user has the permissions to perform a task"""
+    if not current_user:
+        return False
+
+    role = current_user.get('role')
+    if role not in permission:
+        return False
+    if request in permission[role]:
+        return True
+    return False
+
+def authenticate_user(users, username, password):
+    """Checks the login details and returns the account"""
+
+    username = username.strip().lower()
+
+    for user in users:
+        if user['username'].lower() == username.lower():
+            hashpass = password_hash(password, user['salt'])
+
+            if secrets.compare_digest(hashpass, user['password']):
+                return user
+    return None
 
 # Loads existing users accounts.
 users = load_users(users_file)

@@ -1,17 +1,24 @@
 """Stock Control System, main menu."""
 
 from stock_control.supplier_menu import supplier_menu
+from stock_control.user_menu import login
 
 
 def main() -> None:
     """Show the main menu until the user exits."""
+
+    current_user = login()
+
+    if not current_user:
+        return
+
     while True:
         print("\n| Stock Control System |")
         print("1. Suppliers")
         print("0. Exit")
         option = input("Choose an option: ")
         if option == "1":
-            supplier_menu()
+            supplier_menu(current_user)
         elif option == "0":
             print("You leave stock control system")
             break

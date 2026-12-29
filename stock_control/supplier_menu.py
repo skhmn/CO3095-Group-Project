@@ -14,6 +14,8 @@ from stock_control.inventory import load_products, PRODUCTS_FILE
 
 from stock_control import audit
 
+from stock_control.user_access import permission_check
+
 SUPPLIERS_FILE = "data/suppliers.json"
 
 
@@ -138,7 +140,7 @@ def reorder_option(suppliers: list) -> None:
               "| order:", item["suggested"], item["note"])
 
 
-def approve_or_cancel_option() -> None:
+def approve_or_cancel_option(current_user) -> None:
     """Show the open orders and approve or cancel one."""
     orders = load_purchase_orders(ORDERS_FILE)
     for order in orders:
@@ -147,7 +149,7 @@ def approve_or_cancel_option() -> None:
                   order["total"], order["status"])
     order_id = input("Order id: ")
     action = input("Action (approve/cancel): ")
-    user_role = input("Your role (manager/staff): ")
+    user_role = current_user['role']
     ok, result = approve_or_cancel_order(orders, order_id, action, user_role)
     if ok:
         save_purchase_orders(orders, ORDERS_FILE)
@@ -156,9 +158,17 @@ def approve_or_cancel_option() -> None:
         print("Error:", result)
 
 
-def supplier_menu() -> None:
+def supplier_menu(current_user) -> None:
     """Show the supplier menu until the user goes back."""
     suppliers = load_suppliers(SUPPLIERS_FILE)
+    menu_permisson = {
+        "1": "add_supplier",
+        "2": "search_suppliers",
+        "3": "edit_supplier",
+        "4": "create_purchase_order",
+        "5": "reorder_suggestions",
+        "6": "approve_or_cancel_order",
+    }
     while True:
         print("\n--- Suppliers ---")
         print("1. Add a supplier")
@@ -169,6 +179,14 @@ def supplier_menu() -> None:
         print("6. Approve or cancel an order")
         print("0. Back")
         option = input("Choose an option: ")
+
+        if option in menu_permisson:
+            action = menu_permisson[option]
+
+            if not permission_check(current_user, action):
+                print("Access denied")
+                continue
+
         if option == "1":
             add_supplier_option(suppliers)
         elif option == "2":
@@ -180,7 +198,7 @@ def supplier_menu() -> None:
         elif option == "5":
             reorder_option(suppliers)
         elif option == "6":
-            approve_or_cancel_option()
+            approve_or_cancel_option(current_user)
         elif option == "0":
             break
         else:

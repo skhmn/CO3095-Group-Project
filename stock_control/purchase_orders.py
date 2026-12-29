@@ -144,14 +144,14 @@ def approve_or_cancel_order(orders: list, order_id: str, action: str,
     if order["status"] == "RECEIVED":
         return False, "Order has already been received"
     if action == "approve":
-        if user_role != "manager":
-            return False, "Only managers can approve orders"
+        if user_role not in ["supervisor", "admin"]:
+            return False, "Only admins/supervisors can approve orders"
         if order["status"] == "APPROVED":
             return False, "Order is already approved"
         order["status"] = "APPROVED"
     else:
-        if order["status"] == "APPROVED" and user_role != "manager":
-            return False, "Only managers can cancel approved orders"
+        if user_role not in ["supervisor", "admin"]:
+            return False, "Only admins/supervisors can cancel orders"
         order["status"] = "CANCELLED"
     order["updated"] = str(date.today())
     return True, order
