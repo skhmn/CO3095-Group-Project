@@ -186,6 +186,77 @@ def view_audit_details():
         print("No log file found.")
         print("*************************************************")
 
+def generate_audit_report():
+    start = input("Enter start date (YYYY-MM-DD): ").strip()
+    end = input("Enter end date (YYYY-MM-DD): ").strip()
+
+    # Validate dates
+
+    try:
+        start_date = datetime.strptime(start, "%Y-%m-%d").date()
+        end_date = datetime.strptime(end, "%Y-%m-%d").date()
+
+    except ValueError:
+        print("Invalid date, please enter a valid date")
+        return
+
+    if start_date > end_date:
+        print("Invalid date, please enter a valid date")
+        return
+
+    try:
+        with open("log.txt", "r", encoding = "utf-8") as file:
+            logs = file.readlines()
+
+    except FileNotFoundError:
+        print("No log file found.")
+
+    matching = []
+    event_counts = {}
+
+    # examine each entry
+
+    for log in logs:
+        try:
+            # grab timestamp
+            timestamp_text = log.split("]")[0].replace("[","")
+
+            log_date = datetime.strptime(timestamp_text, "%Y-%m-%d %H:%M:%S").date()
+
+            # Check entry is within date range
+            if start_date <= log_date <= end_date:
+                matching.append(log.strip())
+
+                #extract event type
+                event_type = log.split("] ", 1)[1].split(" | ",1)[0]
+
+                #count events by type
+                event_counts[event_type] = (event_counts.get(event_type, 0) + 1)
+        except (ValueError, IndexError):
+            continue
+
+    # generate report
+
+    print("\n********** AUDIT REPORT **********")
+    print(f"\nStart Date:    {start_date}")
+    print(f"End Date:    {end_date}")
+
+    print(f"\nTotal Events: {len(matching)}")
+    print(f"Events by Type:")
+
+    if event_counts:
+        for event_type, count in sorted(event_counts.items()):
+            print(f"{event_type}: {count}")
+    else:
+        print("No events found.")
+
+    print("\n********** AUDIT RECORDS **********\n")
+
+    for log in matching:
+        print(log)
+
+    print("******************************")
+
 
 """Example cases, used for testing
 
