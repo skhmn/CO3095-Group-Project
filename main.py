@@ -1,6 +1,7 @@
 """Stock Control System, main menu."""
 
 from stock_control.supplier_menu import supplier_menu
+from stock_control.product_menu import product_menu
 from stock_control.user_menu import login
 from stock_control.audit_menu import audit_menu
 
@@ -17,14 +18,14 @@ def main() -> None:
         print("\n| Stock Control System |")
         print("1. Suppliers")
         print("2. Products and stock")
-        print("4. Audit")
+        print("3. Audit")
         print("0. Exit")
         option = input("Choose an option: ")
         if option == "1":
             supplier_menu(current_user)
         elif option == "2":
             product_menu()
-        elif option == "4":
+        elif option == "3":
             audit_menu(current_user)
         elif option == "0":
             print("You leave stock control system")
