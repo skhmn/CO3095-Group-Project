@@ -6,6 +6,7 @@ from stock_control.user_access import (
     authenticate_user,
     permission_check,
     registration_approval,
+    find_account,
 )
 
 
@@ -50,11 +51,12 @@ def login():
         else:
             print("Invalid option.")
 
+
 def registration_menu(current_user):
     """Menu for admins to approve and reject new registers"""
 
     # Ensures only admins can access this option.
-    if not permission_check(current_user,"approve_registration"):
+    if not permission_check(current_user, "approve_registration"):
         print("Access denied.")
         return
     print("\n| Pending Registrations |")
@@ -71,6 +73,30 @@ def registration_menu(current_user):
         return
 
     username = input("Enter the username:")
-    decision = input ("Approve/Reject?")
+    decision = input("Approve/Reject?")
     result = registration_approval(users, current_user, username, decision)
     print(result[1])
+
+
+def find_account_menu(current_user):
+    """A Menu for admins to search employees"""
+
+    if not permission_check(current_user, "search_users"):
+        print("Access denied.")
+        return
+    print("\n| Search Employees |")
+    keyword = input("Enter the username or email:")
+    found, results = find_account(users, current_user, keyword)
+
+    if not found:
+        print(results)
+        return
+    if not results:
+        print("No results")
+        return
+
+    for user in results:
+        print(user['username'],
+              user['email'],
+              user['role'],
+              user['status'])
