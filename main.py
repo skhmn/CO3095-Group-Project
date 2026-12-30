@@ -16,11 +16,14 @@ def main() -> None:
     while True:
         print("\n| Stock Control System |")
         print("1. Suppliers")
+        print("2. Products and stock")
         print("4. Audit")
         print("0. Exit")
         option = input("Choose an option: ")
         if option == "1":
             supplier_menu(current_user)
+        elif option == "2":
+            product_menu()
         elif option == "4":
             audit_menu(current_user)
         elif option == "0":
