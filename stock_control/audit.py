@@ -1,4 +1,5 @@
 from datetime import datetime
+import csv
 
 def log_event(action, product, details, user="None", before = "N/A", after ="N/A") -> None:
     """Logs an event based on actions taken on products.
@@ -258,6 +259,59 @@ def generate_audit_report():
 
     print("******************************")
 
+
+def export_audit_logs() -> None:
+    try:
+        with open("log.txt", "r", encoding = "utf-8") as file:
+            logs = file.readlines()
+
+    except FileNotFoundError:
+        print("No log file found.")
+        return
+
+    if not logs:
+        print("No audit logs available to export")
+        return
+
+    csv_filename = "stock_logs.csv"
+
+    # Create CSV file
+
+    with open(csv_filename, "w", newline="", encoding = "utf-8") as file:
+        writer = csv.writer(file)
+
+        # column headings
+        writer.writerow([
+            "Timestamp",
+            "Event Type",
+            "Product",
+            "Details",
+            "User",
+            "Before",
+            "After",
+        ])
+
+        for log in logs:
+            try:
+                timestamp, remaining = log.strip().split("] ", 1)
+                timestamp = timestamp.replace("[", "", 1)
+
+                fields = remaining.split(" | ", 5)
+
+                # handling for older logs, incase they remain with fewer fields
+                if len(fields) == 3:
+                    fields.extend(["Unknown", "N/A", "N/A"])
+
+                # Skip logs with incorrect formatting
+                if len(fields) != 6:
+                    continue
+
+                # Write to CSV
+                writer.writerow([timestamp] + fields)
+            except ValueError:
+                continue
+
+        print(f"Audit logs successfully exported to {csv_filename}")
 
 """Example cases, used for testing
 
