@@ -2,7 +2,7 @@
 
 Symbols: ID = supplier id, IL = id in the list, IP = supplier id in the
 order, E = order status, FR = received date, FL = limit date
-The orders loop runs once, only P8 needs two orders.
+The orders loop runs once, with one order in the list.
 """
 
 import unittest
