@@ -210,6 +210,7 @@ def generate_audit_report():
 
     except FileNotFoundError:
         print("No log file found.")
+        return
 
     matching = []
     event_counts = {}

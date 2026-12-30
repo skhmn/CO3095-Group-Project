@@ -13,7 +13,7 @@ def audit_menu(current_user):
 
         try:
             option = int(input("Enter an option: "))
-        except TypeError:
+        except ValueError:
             print("Enter a valid option")
             continue
 
