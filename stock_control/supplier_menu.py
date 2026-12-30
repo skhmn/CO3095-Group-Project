@@ -20,6 +20,8 @@ from stock_control.supplier_reports import (supplier_performance_report,
 
 from stock_control import audit
 
+from stock_control.user_access import permission_check
+
 SUPPLIERS_FILE = "data/suppliers.json"
 
 
@@ -144,7 +146,7 @@ def reorder_option(suppliers: list) -> None:
               "| order:", item["suggested"], item["note"])
 
 
-def approve_or_cancel_option() -> None:
+def approve_or_cancel_option(current_user) -> None:
     """Show the open orders and approve or cancel one."""
     orders = load_purchase_orders(ORDERS_FILE)
     for order in orders:
@@ -153,7 +155,10 @@ def approve_or_cancel_option() -> None:
                   order["total"], order["status"])
     order_id = input("Order id: ")
     action = input("Action (approve/cancel): ")
-    user_role = input("Your role (manager/staff): ")
+    if current_user['role'] in ['admin', 'supervisor']:
+        user_role = "manager"
+    else:
+        user_role = "staff"
     ok, result = approve_or_cancel_order(orders, order_id, action, user_role)
     if ok:
         save_purchase_orders(orders, ORDERS_FILE)
@@ -226,9 +231,20 @@ def spending_report_option() -> None:
     print("Top spending:", result["top"])
 
 
-def supplier_menu() -> None:
+def supplier_menu(current_user) -> None:
     """Show the supplier menu until the user goes back."""
     suppliers = load_suppliers(SUPPLIERS_FILE)
+    menu_permisson = {
+        "1": "add_supplier",
+        "2": "search_suppliers",
+        "3": "edit_supplier",
+        "4": "create_purchase_order",
+        "5": "reorder_suggestions",
+        "6": "approve_or_cancel_order",
+        "7": "receive_delivery",
+        "8": "supplier_performance_report",
+        "9": "purchase_spending_report",
+    }
     while True:
         print("\n--- Suppliers ---")
         print("1. Add a supplier")
@@ -242,6 +258,14 @@ def supplier_menu() -> None:
         print("9. Purchase spending report")
         print("0. Back")
         option = input("Choose an option: ")
+
+        if option in menu_permisson:
+            action = menu_permisson[option]
+
+            if not permission_check(current_user, action):
+                print("Access denied")
+                continue
+
         if option == "1":
             add_supplier_option(suppliers)
         elif option == "2":
@@ -253,7 +277,7 @@ def supplier_menu() -> None:
         elif option == "5":
             reorder_option(suppliers)
         elif option == "6":
-            approve_or_cancel_option()
+            approve_or_cancel_option(current_user)
         elif option == "7":
             receive_delivery_option()
         elif option == "8":
