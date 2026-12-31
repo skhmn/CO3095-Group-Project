@@ -9,6 +9,7 @@ def audit_menu(current_user):
               "\n3. Filter audit logs"
               "\n4. View audit details"
               "\n5. Generate audit report"
+              "\n6. Export audit logs to CSV"
               "\n0. Back")
 
         try:
@@ -27,6 +28,8 @@ def audit_menu(current_user):
             action = "view_audit_details"
         elif option == 5:
             action = "generate_audit_report"
+        elif option == 6:
+            action = "export_audit_logs"
         elif option == 0:
             break
         else:
@@ -47,4 +50,6 @@ def audit_menu(current_user):
             audit.view_audit_details()
         elif option == 5:
             audit.generate_audit_report()
+        elif option == 6:
+            audit.export_audit_logs()
 
