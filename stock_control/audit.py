@@ -313,6 +313,75 @@ def export_audit_logs() -> None:
 
         print(f"Audit logs successfully exported to {csv_filename}")
 
+def detect_suspicious_activity():
+
+    try:
+        with open("log.txt", "r", encoding="utf-8") as file:
+            logs = file.readlines()
+
+    except FileNotFoundError:
+        print("No audit log file found.")
+        return
+
+    flagged_logs = []
+
+    for log in logs:
+
+        try:
+            # Separate timestamp from remaining fields
+            timestamp, remaining = log.strip().split("] ", 1)
+
+            # Extract audit information
+            fields = remaining.split(" | ", 5)
+
+            if len(fields) != 6:
+                continue
+
+            action, product, details, user, before, after = fields
+
+            # Only examine quantity updates
+            if action != "EDIT_PRODUCT":
+                continue
+
+            if "quantity" not in details.lower():
+                continue
+
+            # Convert values to numbers
+            before_quantity = float(before)
+            after_quantity = float(after)
+
+            # Calculate quantity reduction
+            reduction = before_quantity - after_quantity
+
+            # Flag unusually large reductions
+            if reduction > 100:
+
+                flagged_logs.append({
+                    "log": log.strip(),
+                    "reason": f"Stock reduced by {reduction:g} units"
+                })
+
+        except (ValueError, IndexError):
+            continue
+
+    # Display suspicious activity
+    print("\n========== SUSPICIOUS ACTIVITY ==========\n")
+
+    if flagged_logs:
+
+        for index, entry in enumerate(flagged_logs, start=1):
+
+            print(f"Flag {index}")
+            print(f"Reason: {entry['reason']}")
+            print(f"Record: {entry['log']}\n")
+
+        print(f"Total flagged records: {len(flagged_logs)}")
+
+    else:
+        print("No suspicious activity detected.")
+
+    print("\n========================================\n")
+
 """Example cases, used for testing
 
 log_event("STOCK_ADDED", "Keyboard", "Added 20 units")
