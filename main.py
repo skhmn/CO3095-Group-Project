@@ -7,6 +7,7 @@ from stock_control.user_menu import registration_menu
 from stock_control.user_menu import find_account_menu
 from stock_control.user_menu import account_access_menu
 from stock_control.audit_menu import audit_menu
+from stock_control.user_menu import activity_history_menu
 
 
 def main() -> None:
@@ -28,6 +29,8 @@ def main() -> None:
             print("5. Search employees")
         if permission_check(current_user, "modify_access"):
             print("6. Manage account access")
+        if permission_check(current_user, "activity_history"):
+            print("7. Employee activity history")
         print("0. Exit")
         option = input("Choose an option: ")
 
@@ -43,6 +46,8 @@ def main() -> None:
             find_account_menu(current_user)
         elif option == "6":
             account_access_menu(current_user)
+        elif option == "7":
+            activity_history_menu(current_user)
         elif option == "0":
             print("You leave stock control system")
             break

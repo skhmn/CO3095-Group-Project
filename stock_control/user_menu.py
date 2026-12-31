@@ -7,8 +7,11 @@ from stock_control.user_access import (
     permission_check,
     registration_approval,
     find_account,
-    account_access
+    account_access,
+    activity_log,
+    activity_history
 )
+from stock_control import audit
 
 
 def login():
@@ -27,8 +30,17 @@ def login():
 
             current_user = authenticate_user(users, username, password)
             if current_user:
+                activity_log(
+                    details = "User has logged in successfully.",
+                    action="LOGIN_SUCCESS",
+                    user= current_user['username']
+                )
                 return current_user
             else:
+                activity_log(
+                    details = "User has not logged in successfully.",
+                    action="LOGIN_FAILURE",
+                    user=username.strip().lower()                )
                 print("Invalid username or password.")
 
         elif choice == "2":
@@ -44,6 +56,12 @@ def login():
                 password,
                 confirm_password,
             )
+            if result[0]:
+                activity_log(
+                    details = "User has registered.",
+                    action="ACCOUNT_REGISTERED",
+                    user=username.strip().lower()
+                )
 
             print(result[1])
 
@@ -76,6 +94,17 @@ def registration_menu(current_user):
     username = input("Enter the username:")
     decision = input("Approve/Reject?")
     result = registration_approval(users, current_user, username, decision)
+
+    if result[0]:
+        if decision.strip().lower() == "approve":
+            action = "REGISTRATION_APPROVED"
+        else:
+            action = "REGISTRATION_REJECTED"
+        activity_log(
+            details = username,
+            action = action,
+            user= current_user['username'],
+        )
     print(result[1])
 
 
@@ -112,4 +141,37 @@ def account_access_menu(current_user):
     username = input("Enter the username: ")
     modify_access = input("Suspend or Enable? ")
     result = account_access(users, current_user, username, modify_access)
+    if result[0]:
+        if modify_access.strip().lower() == "suspend":
+            action = "ACCOUNT_SUSPENDED"
+        else:
+            action = "ACCOUNT_ENABLED"
+        activity_log(
+            details = username,
+            action = action,
+            user= current_user['username'],
+        )
     print(result[1])
+
+def activity_history_menu(current_user):
+    """Menu which allows admins to view activity history"""
+
+    found, history = activity_history(current_user)
+    if not found:
+        print(history)
+        return
+    print("\n| Employee Activity History |")
+    username = input("Enter the username: ")
+    username = username.strip().lower()
+    matches = False
+
+    for activity in history:
+        if username in activity['user'].lower():
+            print(activity['timestamp'],
+                  activity['user'],
+                  activity['action'],
+                  activity['details'])
+            matches = True
+
+    if not matches:
+        print("Activity not found.")
