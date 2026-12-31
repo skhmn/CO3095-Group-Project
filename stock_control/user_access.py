@@ -36,6 +36,7 @@ permission = {
         "view_audit_logs",
         "filter_audit_logs",
         "view_audit_details",
+        "generate_audit_report",
         "approve_registration",
         "reject_registration",
         "remove_product",
