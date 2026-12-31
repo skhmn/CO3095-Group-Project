@@ -30,6 +30,8 @@ def audit_menu(current_user):
             action = "generate_audit_report"
         elif option == 6:
             action = "export_audit_logs"
+        elif option == 7:
+            action = "view_suspicious_logs"
         elif option == 0:
             break
         else:
@@ -52,4 +54,6 @@ def audit_menu(current_user):
             audit.generate_audit_report()
         elif option == 6:
             audit.export_audit_logs()
+        elif option == 7:
+            audit.detect_suspicious_activity()
 
