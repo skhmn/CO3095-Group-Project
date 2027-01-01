@@ -224,3 +224,6 @@ __marimo__/
 
 stock_control/users.json
 stock_control/activity_log.txt
+.idea/
+data/
+stock_control/log.txt
