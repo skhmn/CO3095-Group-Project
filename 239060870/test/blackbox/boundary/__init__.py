@@ -1,0 +1,1 @@
+"""Black-box tests: boundary."""
