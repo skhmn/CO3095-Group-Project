@@ -1,6 +1,12 @@
 from getpass import getpass
 
-from stock_control.user_access import (users, register_account, authenticate_user)
+from stock_control.user_access import (
+    users,
+    register_account,
+    authenticate_user,
+    permission_check,
+    registration_approval,
+)
 
 
 def login():
@@ -43,3 +49,28 @@ def login():
             return None
         else:
             print("Invalid option.")
+
+def registration_menu(current_user):
+    """Menu for admins to approve and reject new registers"""
+
+    # Ensures only admins can access this option.
+    if not permission_check(current_user,"approve_registration"):
+        print("Access denied.")
+        return
+    print("\n| Pending Registrations |")
+
+    # Displays the details of any pending registrations.
+    pending = False
+    for user in users:
+        if user.get('status') == "pending":
+            print(user['username'], user['email'])
+            pending = True
+
+    if not pending:
+        print("There are no pending registrations.")
+        return
+
+    username = input("Enter the username:")
+    decision = input ("Approve/Reject?")
+    result = registration_approval(users, current_user, username, decision)
+    print(result[1])
