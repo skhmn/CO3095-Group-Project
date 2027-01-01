@@ -44,7 +44,8 @@ permission = {
         "remove_product",
         "role_assign",
         "supplier_performance_report",
-        "purchase_spending_report"
+        "purchase_spending_report",
+        "search_users",
     ],
     "supervisor": [
         "search_suppliers",
@@ -65,7 +66,7 @@ permission = {
         "filter_audit_logs",
         "view_audit_details",
         'supplier_performance_report',
-        'purchase_spending_report'
+        'purchase_spending_report',
     ],
 }
 
@@ -170,8 +171,6 @@ def register_account(users, username, email, password, confirm_password):
         return True, "Your account has been created successfully!"
     else:
         return True, "Your account is awaiting verification"
-
-
 
 
 def login_user(users, username, password):
@@ -330,6 +329,7 @@ def permission_check(current_user, request):
         return True
     return False
 
+
 def authenticate_user(users, username, password):
     """Checks the login details and returns the account"""
 
@@ -344,6 +344,7 @@ def authenticate_user(users, username, password):
                     return None
                 return user
     return None
+
 
 def registration_approval(users, current_user, username, decision):
     """Approves or rejects a user's pending registration"""
@@ -376,8 +377,27 @@ def registration_approval(users, current_user, username, decision):
     return False, "User could not be found"
 
 
+def find_account(users, current_user, keyword):
+    """Searches for accounts by keyword"""
+
+    keyword = keyword.strip().lower()
+    if not permission_check(current_user, "search_users"):
+        return False, "ACCESS DENIED"
+    results = []
+
+    for user in users:
+        username = user['username'].strip().lower()
+        email = user['email'].strip().lower()
+        if (keyword in username
+                or keyword in email):
+            results.append({
+                'username': user['username'],
+                'email': user['email'],
+                'role': user.get('role', 'N/A'),
+                'status': user.get('status', 'N/A'),
+            })
+    return True, results
 
 
 # Loads existing users accounts.
 users = load_users(users_file)
-
