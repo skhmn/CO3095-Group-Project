@@ -3,7 +3,8 @@
 from stock_control.supplier_menu import supplier_menu
 from stock_control.product_menu import product_menu
 from stock_control.user_menu import (login, registration_menu,
-                                     find_account_menu)
+                                     find_account_menu,
+                                     account_access_menu)
 from stock_control.audit_menu import audit_menu
 from stock_control.user_access import permission_check
 
@@ -27,6 +28,8 @@ def main() -> None:
             print("4. Manage registrations")
         if permission_check(current_user, "search_users"):
             print("5. Search Employees")
+        if permission_check(current_user, "modify_access"):
+            print("6. Manage account access")
         print("0. Exit")
         option = input("Choose an option: ")
         if option == "1":
@@ -39,12 +42,7 @@ def main() -> None:
             registration_menu(current_user)
         elif option == "5":
             find_account_menu(current_user)
+        elif option == "6":
+            account_access_menu(current_user)
         elif option == "0":
-            print("You leave stock control system")
-            break
-        else:
-            print("Invalid option")
-
-
-if __name__ == "__main__":
-    main()
+            print("You leave

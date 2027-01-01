@@ -46,6 +46,8 @@ permission = {
         "supplier_performance_report",
         "purchase_spending_report",
         "search_users",
+        "modify_access"
+
     ],
     "supervisor": [
         "search_suppliers",
@@ -319,7 +321,7 @@ def role_assign(users, current_user, new_role, username):
 
 def permission_check(current_user, request):
     """Checks if the user has the permissions to perform a task"""
-    if not current_user:
+    if not current_user or current_user.get('status') != "approved":
         return False
 
     role = current_user.get('role')
@@ -397,6 +399,36 @@ def find_account(users, current_user, keyword):
                 'status': user.get('status', 'N/A'),
             })
     return True, results
+
+
+def account_access(users, current_user, username, modify_access):
+    """Gives admins a way of suspending a users account, and they are also able to re-enable accounts."""
+
+    username = username.strip().lower()
+    modify_access = modify_access.strip().lower()
+    if not permission_check(current_user, "modify_access"):
+        return False, "ACCESS DENIED"
+
+    if current_user['username'].lower() == username.lower():
+        return False, "You are not allowed to modify your own account!"
+    for user in users:
+        if user['username'].strip().lower() != username.lower():
+            continue
+        if modify_access == "suspend":
+            if user.get('status') != "approved":
+                return False, "This account is not active."
+            user['status'] = "suspended"
+        elif modify_access == "enable":
+            if user.get('status') != "suspended":
+                return False, "This account is not suspended!"
+            user['status'] = "approved"
+        else:
+            return False, "Please choose to suspend or enable this account!"
+
+        save_users(users, users_file)
+        return True, "The account has been updated successfully!"
+
+    return False, "The entered user could not be found!"
 
 
 # Loads existing users accounts.

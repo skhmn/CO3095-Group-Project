@@ -7,6 +7,7 @@ from stock_control.user_access import (
     permission_check,
     registration_approval,
     find_account,
+    account_access
 )
 
 
@@ -100,3 +101,15 @@ def find_account_menu(current_user):
               user['email'],
               user['role'],
               user['status'])
+
+
+def account_access_menu(current_user):
+    """Menu which allows admins to suspend an account or re-enable a suspended account"""
+    if not permission_check(current_user, "modify_access"):
+        print("Access denied.")
+        return
+    print("\n| Manage Account Access |")
+    username = input("Enter the username: ")
+    modify_access = input("Suspend or Enable? ")
+    result = account_access(users, current_user, username, modify_access)
+    print(result[1])
