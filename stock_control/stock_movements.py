@@ -1,7 +1,8 @@
-"""stock movements module, STK4-6
+"""stock movements module, STK4-6 and STK9
 every change to a products stock level is saved as a movement
 stored in JSON text file, data/movements.json
 each movement is a dict
+STK9 also here as a stock take is also a movement
 """
 
 import json
@@ -284,3 +285,71 @@ def get_low_stock_alerts(products: list, category: str = "",
     alerts.sort(key=lambda a: (SEVERITY_ORDER[a["severity"]],
                                a["name"].lower()))
     return True, alerts
+
+# stk9
+
+
+def record_stock_take(products: list, movements: list, counts: dict,
+                      user: str, reason: str, when: str = "") -> tuple:
+    """STK9, record physical stock count and adjust stock to match it
+
+    counts is a dict of product_id -> counted quantity,{"P001":118,"P002:5},
+    can't be empty
+    every product must exist and not be removed, and every count must be a
+    whole number from 0 to MAX_STOCK_LEVEL
+    user who did the count and reason required, reason has to be
+    MAX_NOTE_LENGTH characters or less
+    when is date (YYYY-MM-DD), empty means today, not in future
+
+    all counts checked first, if any invalid, nothing changes.
+    products whose count matches system gets no movement. others
+    get an adjustment movement of which quantity is the difference
+    (negative if stock is missing).
+
+    Returns (True, summary) or (False, error) where summary is a list of
+    {"product_id","name", "system", "counted", "difference"} for every
+    product counted
+    """
+    user = (user or "").strip()
+    reason = (reason or "").strip()
+
+    if not counts:
+        return False, "At least one product count required."
+    if not user:
+        return False, "The user doing the stock take is required."
+    if not reason:
+        return False, "Reason for stock take required."
+    if len(reason) > MAX_NOTE_LENGTH:
+        return False, (f"Reason must be {MAX_NOTE_LENGTH} characters "
+                       "or less.")
+    when, error = _check_date(when)
+    if error:
+        return False, error
+
+    checked = []
+    for product_id, counted in counts.items():
+        product = _find_active_product(products, product_id)
+        if product is None:
+            return False, f"No product with ID '{product_id}'."
+        if (isinstance(counted, bool) or not isinstance(counted, int)
+                or not 0 <= counted <= MAX_STOCK_LEVEL):
+            return False, (f"Count for {product_id} must be a whole number "
+                           f"from 0 to {MAX_STOCK_LEVEL}.")
+        checked.append((product, counted))
+
+    summary = []
+    for product, counted in checked:
+        difference = counted - product["quantity"]
+        summary.append({
+            "product_id": product["product_id"],
+            "name": product["name"],
+            "system": product["quantity"],
+            "counted": counted,
+            "difference": difference,
+        })
+        if difference == 0:
+            continue
+        product["quantity"] = counted
+        _make_movement(movements, product, "adjustment", difference, "",
+                       reason, user, when)
+    return True, summary
