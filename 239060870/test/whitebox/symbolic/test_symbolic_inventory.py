@@ -10,7 +10,7 @@ test runs the function with those values and checks the expected result.
 
 Loops are bounded to one product in the list (k = 1), so each loop body
 adds one decision to the tree. The symbolic trees, path conditions and
-solved values are written out in 239060870/SYMBOLIC.md.
+solved values are written out in the report (Appendix C).
 
 Each row below is one path: "pc" is its path condition, "solve" the values
 that satisfy it, and "ok" / "error" / "check" the expected result.

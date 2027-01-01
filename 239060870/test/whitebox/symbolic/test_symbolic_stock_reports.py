@@ -4,7 +4,7 @@ Technique: white-box, symbolic execution (research component). Inputs are
 symbols, every if-statement splits the path in two and adds its condition
 to the path condition (PC), and each PC is solved by hand for concrete
 values. Loops are bounded to one item (k = 1). The trees and PCs are in
-239060870/SYMBOLIC.md.
+the report (Appendix C).
 
 Tools: unittest.
 """

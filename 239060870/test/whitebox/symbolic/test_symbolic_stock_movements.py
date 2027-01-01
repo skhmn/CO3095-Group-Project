@@ -6,7 +6,7 @@ symbols (for example Q for the quantity). At every if-statement the path
 splits in two and the condition is added to the path condition (PC). Each
 path's PC is solved by hand for concrete values, and the test checks that
 those values follow that path. Loops are bounded to one item (k = 1).
-The trees and PCs are in 239060870/SYMBOLIC.md.
+The trees and PCs are in the report (Appendix C).
 
 Tools: unittest.
 """
