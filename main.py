@@ -49,11 +49,4 @@ def main() -> None:
         elif option == "7":
             activity_history_menu(current_user)
         elif option == "0":
-            print("You leave stock control system")
-            break
-        else:
-            print("Invalid option")
-
-
-if __name__ == "__main__":
-    main()
+            print("You leave
