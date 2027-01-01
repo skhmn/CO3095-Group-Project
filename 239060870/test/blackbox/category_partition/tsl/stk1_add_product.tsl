@@ -1,0 +1,188 @@
+
+Test Case 1  		<error>
+   Name :  Empty
+
+
+Test Case 2  		<error>
+   Name :  Longer than 50
+
+
+Test Case 3  		<error>
+   Name :  Already used
+
+
+Test Case 4  		<error>
+   Category :  Empty
+
+
+Test Case 5  		<error>
+   Category :  Longer than 30
+
+
+Test Case 6  		<error>
+   Unit price :  Negative
+
+
+Test Case 7  		<error>
+   Unit price :  Not a number
+
+
+Test Case 8  		<error>
+   Quantity :  Negative
+
+
+Test Case 9  		<error>
+   Quantity :  Not a whole number
+
+
+Test Case 10 		<error>
+   Reorder level :  Negative
+
+
+Test Case 11 		<error>
+   Supplier ID :  Invalid format
+
+
+Test Case 12 		(Key = 1.1.1.1.1.1.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Zero
+   Quantity      :  Zero
+   Reorder level :  Zero
+   Supplier ID   :  Empty
+
+
+Test Case 13 		(Key = 1.1.1.1.1.2.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Zero
+   Quantity      :  Zero
+   Reorder level :  Zero
+   Supplier ID   :  Valid format
+
+
+Test Case 14 		(Key = 1.1.1.1.2.1.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Zero
+   Quantity      :  Zero
+   Reorder level :  Positive
+   Supplier ID   :  Empty
+
+
+Test Case 15 		(Key = 1.1.1.1.2.2.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Zero
+   Quantity      :  Zero
+   Reorder level :  Positive
+   Supplier ID   :  Valid format
+
+
+Test Case 16 		(Key = 1.1.1.2.1.1.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Zero
+   Quantity      :  Positive
+   Reorder level :  Zero
+   Supplier ID   :  Empty
+
+
+Test Case 17 		(Key = 1.1.1.2.1.2.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Zero
+   Quantity      :  Positive
+   Reorder level :  Zero
+   Supplier ID   :  Valid format
+
+
+Test Case 18 		(Key = 1.1.1.2.2.1.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Zero
+   Quantity      :  Positive
+   Reorder level :  Positive
+   Supplier ID   :  Empty
+
+
+Test Case 19 		(Key = 1.1.1.2.2.2.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Zero
+   Quantity      :  Positive
+   Reorder level :  Positive
+   Supplier ID   :  Valid format
+
+
+Test Case 20 		(Key = 1.1.2.1.1.1.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Positive
+   Quantity      :  Zero
+   Reorder level :  Zero
+   Supplier ID   :  Empty
+
+
+Test Case 21 		(Key = 1.1.2.1.1.2.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Positive
+   Quantity      :  Zero
+   Reorder level :  Zero
+   Supplier ID   :  Valid format
+
+
+Test Case 22 		(Key = 1.1.2.1.2.1.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Positive
+   Quantity      :  Zero
+   Reorder level :  Positive
+   Supplier ID   :  Empty
+
+
+Test Case 23 		(Key = 1.1.2.1.2.2.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Positive
+   Quantity      :  Zero
+   Reorder level :  Positive
+   Supplier ID   :  Valid format
+
+
+Test Case 24 		(Key = 1.1.2.2.1.1.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Positive
+   Quantity      :  Positive
+   Reorder level :  Zero
+   Supplier ID   :  Empty
+
+
+Test Case 25 		(Key = 1.1.2.2.1.2.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Positive
+   Quantity      :  Positive
+   Reorder level :  Zero
+   Supplier ID   :  Valid format
+
+
+Test Case 26 		(Key = 1.1.2.2.2.1.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Positive
+   Quantity      :  Positive
+   Reorder level :  Positive
+   Supplier ID   :  Empty
+
+
+Test Case 27 		(Key = 1.1.2.2.2.2.)
+   Name          :  Valid and unique
+   Category      :  Valid
+   Unit price    :  Positive
+   Quantity      :  Positive
+   Reorder level :  Positive
+   Supplier ID   :  Valid format
+

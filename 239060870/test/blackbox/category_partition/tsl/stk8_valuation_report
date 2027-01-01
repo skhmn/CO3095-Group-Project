@@ -1,0 +1,18 @@
+# STK8 stock_valuation_report(products, category, group_by,
+#                             include_zero_stock)
+Group by:
+  Product.
+  Category.
+  Supplier.
+  Invalid option.           [error]
+Category filter:
+  None.
+  Existing category.
+  Unknown category.         [single]
+Zero stock:
+  Included.
+  Left out.
+Product list:
+  Active products.
+  Includes a removed one.   [single]
+  Empty list.               [single]

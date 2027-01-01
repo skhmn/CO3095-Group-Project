@@ -1,0 +1,144 @@
+
+Test Case 1  		<error>
+   Product :  Unknown ID
+
+
+Test Case 2  		<single>
+   Reason :  Expired
+
+
+Test Case 3  		<single>
+   Reason :  Other
+
+
+Test Case 4  		<error>
+   Reason :  Unknown reason
+
+
+Test Case 5  		<error>
+   Note :  Longer than 200
+
+
+Test Case 6  		<error>
+   Quantity :  More than the stock
+
+
+Test Case 7  		<error>
+   Quantity :  Zero
+
+
+Test Case 8  		<error>
+   User :  Empty
+
+
+Test Case 9  		<error>
+   Date :  Future date
+
+
+Test Case 10 		(Key = 1.1.1.1.1.1.)
+   Product  :  Active
+   Reason   :  Sale
+   Note     :  Empty
+   Quantity :  Some of the stock
+   User     :  Given
+   Date     :  Empty (today)
+
+
+Test Case 11 		(Key = 1.1.1.1.1.2.)
+   Product  :  Active
+   Reason   :  Sale
+   Note     :  Empty
+   Quantity :  Some of the stock
+   User     :  Given
+   Date     :  Past date
+
+
+Test Case 12 		(Key = 1.1.1.2.1.1.)
+   Product  :  Active
+   Reason   :  Sale
+   Note     :  Empty
+   Quantity :  All of the stock
+   User     :  Given
+   Date     :  Empty (today)
+
+
+Test Case 13 		(Key = 1.1.1.2.1.2.)
+   Product  :  Active
+   Reason   :  Sale
+   Note     :  Empty
+   Quantity :  All of the stock
+   User     :  Given
+   Date     :  Past date
+
+
+Test Case 14 		(Key = 1.1.2.1.1.1.)
+   Product  :  Active
+   Reason   :  Sale
+   Note     :  Given
+   Quantity :  Some of the stock
+   User     :  Given
+   Date     :  Empty (today)
+
+
+Test Case 15 		(Key = 1.1.2.1.1.2.)
+   Product  :  Active
+   Reason   :  Sale
+   Note     :  Given
+   Quantity :  Some of the stock
+   User     :  Given
+   Date     :  Past date
+
+
+Test Case 16 		(Key = 1.1.2.2.1.1.)
+   Product  :  Active
+   Reason   :  Sale
+   Note     :  Given
+   Quantity :  All of the stock
+   User     :  Given
+   Date     :  Empty (today)
+
+
+Test Case 17 		(Key = 1.1.2.2.1.2.)
+   Product  :  Active
+   Reason   :  Sale
+   Note     :  Given
+   Quantity :  All of the stock
+   User     :  Given
+   Date     :  Past date
+
+
+Test Case 18 		(Key = 1.2.2.1.1.1.)
+   Product  :  Active
+   Reason   :  Damaged
+   Note     :  Given
+   Quantity :  Some of the stock
+   User     :  Given
+   Date     :  Empty (today)
+
+
+Test Case 19 		(Key = 1.2.2.1.1.2.)
+   Product  :  Active
+   Reason   :  Damaged
+   Note     :  Given
+   Quantity :  Some of the stock
+   User     :  Given
+   Date     :  Past date
+
+
+Test Case 20 		(Key = 1.2.2.2.1.1.)
+   Product  :  Active
+   Reason   :  Damaged
+   Note     :  Given
+   Quantity :  All of the stock
+   User     :  Given
+   Date     :  Empty (today)
+
+
+Test Case 21 		(Key = 1.2.2.2.1.2.)
+   Product  :  Active
+   Reason   :  Damaged
+   Note     :  Given
+   Quantity :  All of the stock
+   User     :  Given
+   Date     :  Past date
+

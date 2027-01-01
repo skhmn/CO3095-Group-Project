@@ -1,0 +1,22 @@
+# STK7 get_movement_history(products, movements, product_id,
+#                           movement_type, start_date, end_date,
+#                           newest_first)
+Product filter:
+  None.
+  Existing product.
+  Removed product.          [single]
+  Unknown product.          [error]
+Type filter:
+  None.
+  Valid type.
+  Invalid type.             [error]
+Date range:
+  None.
+  Start and end.
+  Start only.               [single]
+  End only.                 [single]
+  Invalid format.           [error]
+  Start after end.          [error]
+Order:
+  Newest first.
+  Oldest first.             [single]

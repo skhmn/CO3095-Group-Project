@@ -1,0 +1,76 @@
+
+Test Case 1  		<single>
+   Product stock :  Product removed
+
+
+Test Case 2  		<single>
+   Category filter :  Not matching
+
+
+Test Case 3  		<single>
+   Supplier filter :  Matching
+
+
+Test Case 4  		<single>
+   Level :  Out only
+
+
+Test Case 5  		<error>
+   Level :  Invalid level
+
+
+Test Case 6  		(Key = 1.1.1.1.)
+   Product stock   :  Above reorder level
+   Category filter :  None
+   Supplier filter :  None
+   Level           :  All
+
+
+Test Case 7  		(Key = 1.2.1.1.)
+   Product stock   :  Above reorder level
+   Category filter :  Matching
+   Supplier filter :  None
+   Level           :  All
+
+
+Test Case 8  		(Key = 2.1.1.1.)
+   Product stock   :  Out of stock (0)
+   Category filter :  None
+   Supplier filter :  None
+   Level           :  All
+
+
+Test Case 9  		(Key = 2.2.1.1.)
+   Product stock   :  Out of stock (0)
+   Category filter :  Matching
+   Supplier filter :  None
+   Level           :  All
+
+
+Test Case 10 		(Key = 3.1.1.1.)
+   Product stock   :  Critical (<= half)
+   Category filter :  None
+   Supplier filter :  None
+   Level           :  All
+
+
+Test Case 11 		(Key = 3.2.1.1.)
+   Product stock   :  Critical (<= half)
+   Category filter :  Matching
+   Supplier filter :  None
+   Level           :  All
+
+
+Test Case 12 		(Key = 4.1.1.1.)
+   Product stock   :  Low (<= reorder level)
+   Category filter :  None
+   Supplier filter :  None
+   Level           :  All
+
+
+Test Case 13 		(Key = 4.2.1.1.)
+   Product stock   :  Low (<= reorder level)
+   Category filter :  Matching
+   Supplier filter :  None
+   Level           :  All
+

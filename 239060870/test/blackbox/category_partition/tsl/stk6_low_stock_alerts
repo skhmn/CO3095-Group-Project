@@ -1,0 +1,18 @@
+# STK6 get_low_stock_alerts(products, category, supplier_id, level)
+Product stock:
+  Above reorder level.
+  Out of stock (0).
+  Critical (<= half).
+  Low (<= reorder level).
+  Product removed.          [single]
+Category filter:
+  None.
+  Matching.
+  Not matching.             [single]
+Supplier filter:
+  None.
+  Matching.                 [single]
+Level:
+  All.
+  Out only.                 [single]
+  Invalid level.            [error]

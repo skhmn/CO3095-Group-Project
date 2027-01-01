@@ -1,0 +1,120 @@
+
+Test Case 1  		<error>
+   Product :  Unknown ID
+
+
+Test Case 2  		<error>
+   Product :  Removed
+
+
+Test Case 3  		<error>
+   Quantity :  Zero
+
+
+Test Case 4  		<error>
+   Quantity :  Not a whole number
+
+
+Test Case 5  		<error>
+   Quantity :  Above 100000
+
+
+Test Case 6  		<error>
+   User :  Empty
+
+
+Test Case 7  		<single>
+   Reference :  Delivery note number
+
+
+Test Case 8  		<error>
+   Reference :  Invalid format
+
+
+Test Case 9  		<error>
+   Reference :  Already recorded
+
+
+Test Case 10 		<error>
+   Date :  Invalid format
+
+
+Test Case 11 		<error>
+   Date :  Future date
+
+
+Test Case 12 		<error>
+   Stock after :  Above 1000000
+
+
+Test Case 13 		(Key = 1.1.1.1.1.1.)
+   Product     :  Active
+   Quantity    :  Small (1)
+   User        :  Given
+   Reference   :  None
+   Date        :  Empty (today)
+   Stock after :  Within the limit
+
+
+Test Case 14 		(Key = 1.1.1.1.2.1.)
+   Product     :  Active
+   Quantity    :  Small (1)
+   User        :  Given
+   Reference   :  None
+   Date        :  Past date
+   Stock after :  Within the limit
+
+
+Test Case 15 		(Key = 1.1.1.2.1.1.)
+   Product     :  Active
+   Quantity    :  Small (1)
+   User        :  Given
+   Reference   :  Purchase order number
+   Date        :  Empty (today)
+   Stock after :  Within the limit
+
+
+Test Case 16 		(Key = 1.1.1.2.2.1.)
+   Product     :  Active
+   Quantity    :  Small (1)
+   User        :  Given
+   Reference   :  Purchase order number
+   Date        :  Past date
+   Stock after :  Within the limit
+
+
+Test Case 17 		(Key = 1.2.1.1.1.1.)
+   Product     :  Active
+   Quantity    :  Largest allowed (100000)
+   User        :  Given
+   Reference   :  None
+   Date        :  Empty (today)
+   Stock after :  Within the limit
+
+
+Test Case 18 		(Key = 1.2.1.1.2.1.)
+   Product     :  Active
+   Quantity    :  Largest allowed (100000)
+   User        :  Given
+   Reference   :  None
+   Date        :  Past date
+   Stock after :  Within the limit
+
+
+Test Case 19 		(Key = 1.2.1.2.1.1.)
+   Product     :  Active
+   Quantity    :  Largest allowed (100000)
+   User        :  Given
+   Reference   :  Purchase order number
+   Date        :  Empty (today)
+   Stock after :  Within the limit
+
+
+Test Case 20 		(Key = 1.2.1.2.2.1.)
+   Product     :  Active
+   Quantity    :  Largest allowed (100000)
+   User        :  Given
+   Reference   :  Purchase order number
+   Date        :  Past date
+   Stock after :  Within the limit
+

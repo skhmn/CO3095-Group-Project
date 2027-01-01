@@ -4,8 +4,8 @@ dates are YYYY-MM-DD, same as in movements.json
 """
 
 from datetime import date
-
-MOVEMENT_TYPES = ("incoming", "outgoing", "damaged", "expired", "adjustment")
+MOVEMENT_TYPES = ("incoming", "outgoing", "damaged", "expired", "other",
+                  "adjustment")
 GROUP_OPTIONS = ("product", "category", "supplier")
 
 # helpers
