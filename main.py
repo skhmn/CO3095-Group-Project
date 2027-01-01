@@ -1,10 +1,12 @@
 """Stock Control System, main menu."""
 
 from stock_control.supplier_menu import supplier_menu
-from stock_control.user_menu import login
+from stock_control.product_menu import product_menu
+from stock_control.user_menu import (login, registration_menu,
+                                     find_account_menu)
+from stock_control.audit_menu import audit_menu
 from stock_control.user_access import permission_check
-from stock_control.user_menu import registration_menu
-from stock_control.user_menu import find_account_menu
+
 
 def main() -> None:
     """Show the main menu until the user exits."""
@@ -17,19 +19,25 @@ def main() -> None:
     while True:
         print("\n| Stock Control System |")
         print("1. Suppliers")
+        print("2. Products and stock")
+        print("3. Audit")
 
-        # Only admins can view this option.
+        # Only admins can view these options.
         if permission_check(current_user, "approve_registration"):
-            print("2. Manage registrations")
+            print("4. Manage registrations")
         if permission_check(current_user, "search_users"):
-            print("3. Search Employees")
+            print("5. Search Employees")
         print("0. Exit")
         option = input("Choose an option: ")
         if option == "1":
             supplier_menu(current_user)
         elif option == "2":
-            registration_menu(current_user)
+            product_menu()
         elif option == "3":
+            audit_menu(current_user)
+        elif option == "4":
+            registration_menu(current_user)
+        elif option == "5":
             find_account_menu(current_user)
         elif option == "0":
             print("You leave stock control system")
