@@ -1,0 +1,27 @@
+# STK5 record_outgoing(products, movements, product_id, quantity, reason,
+#                      user, note, when)
+Product:
+  Active.
+  Unknown ID.               [error]
+Reason:
+  Sale.                     [property Sale]
+  Damaged.
+  Expired.                  [single]
+  Other.                    [single]
+  Unknown reason.           [error]
+Note:
+  Empty.                    [if Sale]
+  Given.
+  Longer than 200.          [error]
+Quantity:
+  Some of the stock.
+  All of the stock.
+  More than the stock.      [error]
+  Zero.                     [error]
+User:
+  Given.
+  Empty.                    [error]
+Date:
+  Empty (today).
+  Past date.
+  Future date.              [error]

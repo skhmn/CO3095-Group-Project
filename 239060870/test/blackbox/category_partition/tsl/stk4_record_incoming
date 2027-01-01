@@ -1,0 +1,29 @@
+# STK4 record_incoming(products, movements, product_id, quantity, user,
+#                      reference, when)
+Product:
+  Active.
+  Unknown ID.               [error]
+  Removed.                  [error]
+Quantity:
+  Small (1).
+  Largest allowed (100000).
+  Zero.                     [error]
+  Not a whole number.       [error]
+  Above 100000.             [error]
+User:
+  Given.
+  Empty.                    [error]
+Reference:
+  None.
+  Purchase order number.
+  Delivery note number.     [single]
+  Invalid format.           [error]
+  Already recorded.         [error]
+Date:
+  Empty (today).
+  Past date.
+  Invalid format.           [error]
+  Future date.              [error]
+Stock after:
+  Within the limit.
+  Above 1000000.            [error]

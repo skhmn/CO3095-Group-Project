@@ -1,0 +1,22 @@
+# STK9 record_stock_take(products, movements, counts, user, reason, when)
+Counts:
+  One product.
+  Several products.
+  Count equals system.      [single]
+  Empty.                    [error]
+  Unknown product.          [error]
+  Invalid count.            [error]
+Difference:
+  Count lower than system.
+  Count higher than system.
+User:
+  Given.
+  Empty.                    [error]
+Reason:
+  Given.
+  Empty.                    [error]
+  Longer than 200.          [error]
+Date:
+  Empty (today).
+  Past date.
+  Future date.              [error]

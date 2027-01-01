@@ -1,0 +1,29 @@
+# STK1 add_product(products, name, category, unit_price, quantity,
+#                  reorder_level, supplier_id)
+Name:
+  Valid and unique.
+  Empty.                    [error]
+  Longer than 50.           [error]
+  Already used.             [error]
+Category:
+  Valid.
+  Empty.                    [error]
+  Longer than 30.           [error]
+Unit price:
+  Zero.
+  Positive.
+  Negative.                 [error]
+  Not a number.             [error]
+Quantity:
+  Zero.
+  Positive.
+  Negative.                 [error]
+  Not a whole number.       [error]
+Reorder level:
+  Zero.
+  Positive.
+  Negative.                 [error]
+Supplier ID:
+  Empty.
+  Valid format.
+  Invalid format.           [error]

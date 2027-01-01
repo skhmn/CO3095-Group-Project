@@ -1,0 +1,108 @@
+
+Test Case 1  		<single>
+   Keyword :  Matches nothing
+
+
+Test Case 2  		<error>
+   Keyword :  Longer than 50
+
+
+Test Case 3  		<single>
+   Category :  Unknown category
+
+
+Test Case 4  		<single>
+   Sort by :  Quantity
+
+
+Test Case 5  		<single>
+   Sort by :  Price
+
+
+Test Case 6  		<error>
+   Sort by :  Invalid option
+
+
+Test Case 7  		(Key = 1.1.1.1.)
+   Keyword        :  Empty
+   Category       :  Empty
+   Low stock only :  No
+   Sort by        :  Name
+
+
+Test Case 8  		(Key = 1.1.2.1.)
+   Keyword        :  Empty
+   Category       :  Empty
+   Low stock only :  Yes
+   Sort by        :  Name
+
+
+Test Case 9  		(Key = 1.2.1.1.)
+   Keyword        :  Empty
+   Category       :  Existing category
+   Low stock only :  No
+   Sort by        :  Name
+
+
+Test Case 10 		(Key = 1.2.2.1.)
+   Keyword        :  Empty
+   Category       :  Existing category
+   Low stock only :  Yes
+   Sort by        :  Name
+
+
+Test Case 11 		(Key = 2.1.1.1.)
+   Keyword        :  Matches a name
+   Category       :  Empty
+   Low stock only :  No
+   Sort by        :  Name
+
+
+Test Case 12 		(Key = 2.1.2.1.)
+   Keyword        :  Matches a name
+   Category       :  Empty
+   Low stock only :  Yes
+   Sort by        :  Name
+
+
+Test Case 13 		(Key = 2.2.1.1.)
+   Keyword        :  Matches a name
+   Category       :  Existing category
+   Low stock only :  No
+   Sort by        :  Name
+
+
+Test Case 14 		(Key = 2.2.2.1.)
+   Keyword        :  Matches a name
+   Category       :  Existing category
+   Low stock only :  Yes
+   Sort by        :  Name
+
+
+Test Case 15 		(Key = 3.1.1.1.)
+   Keyword        :  Matches an ID
+   Category       :  Empty
+   Low stock only :  No
+   Sort by        :  Name
+
+
+Test Case 16 		(Key = 3.1.2.1.)
+   Keyword        :  Matches an ID
+   Category       :  Empty
+   Low stock only :  Yes
+   Sort by        :  Name
+
+
+Test Case 17 		(Key = 3.2.1.1.)
+   Keyword        :  Matches an ID
+   Category       :  Existing category
+   Low stock only :  No
+   Sort by        :  Name
+
+
+Test Case 18 		(Key = 3.2.2.1.)
+   Keyword        :  Matches an ID
+   Category       :  Existing category
+   Low stock only :  Yes
+   Sort by        :  Name
+

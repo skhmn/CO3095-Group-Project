@@ -1,0 +1,17 @@
+# STK3 edit_product(products, product_id, changes)
+#      remove_product(products, product_id)
+Operation:
+  Edit.                     [property Edit]
+  Remove.                   [property Remove]
+Product:
+  Active.
+  Unknown ID.               [error]
+  Already removed.          [error]
+Changes:
+  One valid field.          [if Edit]
+  Several valid fields.     [if Edit]
+  Not needed.               [if Remove]
+  Empty.                    [error]
+  Quantity field.           [error]
+  Unknown field.            [error]
+  Invalid value.            [error]

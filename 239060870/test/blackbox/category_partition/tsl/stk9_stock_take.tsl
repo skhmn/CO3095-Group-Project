@@ -1,0 +1,96 @@
+
+Test Case 1  		<single>
+   Counts :  Count equals system
+
+
+Test Case 2  		<error>
+   Counts :  Empty
+
+
+Test Case 3  		<error>
+   Counts :  Unknown product
+
+
+Test Case 4  		<error>
+   Counts :  Invalid count
+
+
+Test Case 5  		<error>
+   User :  Empty
+
+
+Test Case 6  		<error>
+   Reason :  Empty
+
+
+Test Case 7  		<error>
+   Reason :  Longer than 200
+
+
+Test Case 8  		<error>
+   Date :  Future date
+
+
+Test Case 9  		(Key = 1.1.1.1.1.)
+   Counts     :  One product
+   Difference :  Count lower than system
+   User       :  Given
+   Reason     :  Given
+   Date       :  Empty (today)
+
+
+Test Case 10 		(Key = 1.1.1.1.2.)
+   Counts     :  One product
+   Difference :  Count lower than system
+   User       :  Given
+   Reason     :  Given
+   Date       :  Past date
+
+
+Test Case 11 		(Key = 1.2.1.1.1.)
+   Counts     :  One product
+   Difference :  Count higher than system
+   User       :  Given
+   Reason     :  Given
+   Date       :  Empty (today)
+
+
+Test Case 12 		(Key = 1.2.1.1.2.)
+   Counts     :  One product
+   Difference :  Count higher than system
+   User       :  Given
+   Reason     :  Given
+   Date       :  Past date
+
+
+Test Case 13 		(Key = 2.1.1.1.1.)
+   Counts     :  Several products
+   Difference :  Count lower than system
+   User       :  Given
+   Reason     :  Given
+   Date       :  Empty (today)
+
+
+Test Case 14 		(Key = 2.1.1.1.2.)
+   Counts     :  Several products
+   Difference :  Count lower than system
+   User       :  Given
+   Reason     :  Given
+   Date       :  Past date
+
+
+Test Case 15 		(Key = 2.2.1.1.1.)
+   Counts     :  Several products
+   Difference :  Count higher than system
+   User       :  Given
+   Reason     :  Given
+   Date       :  Empty (today)
+
+
+Test Case 16 		(Key = 2.2.1.1.2.)
+   Counts     :  Several products
+   Difference :  Count higher than system
+   User       :  Given
+   Reason     :  Given
+   Date       :  Past date
+

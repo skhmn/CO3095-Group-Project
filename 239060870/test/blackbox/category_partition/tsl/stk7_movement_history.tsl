@@ -1,0 +1,88 @@
+
+Test Case 1  		<single>
+   Product filter :  Removed product
+
+
+Test Case 2  		<error>
+   Product filter :  Unknown product
+
+
+Test Case 3  		<error>
+   Type filter :  Invalid type
+
+
+Test Case 4  		<single>
+   Date range :  Start only
+
+
+Test Case 5  		<single>
+   Date range :  End only
+
+
+Test Case 6  		<error>
+   Date range :  Invalid format
+
+
+Test Case 7  		<error>
+   Date range :  Start after end
+
+
+Test Case 8  		<single>
+   Order :  Oldest first
+
+
+Test Case 9  		(Key = 1.1.1.1.)
+   Product filter :  None
+   Type filter    :  None
+   Date range     :  None
+   Order          :  Newest first
+
+
+Test Case 10 		(Key = 1.1.2.1.)
+   Product filter :  None
+   Type filter    :  None
+   Date range     :  Start and end
+   Order          :  Newest first
+
+
+Test Case 11 		(Key = 1.2.1.1.)
+   Product filter :  None
+   Type filter    :  Valid type
+   Date range     :  None
+   Order          :  Newest first
+
+
+Test Case 12 		(Key = 1.2.2.1.)
+   Product filter :  None
+   Type filter    :  Valid type
+   Date range     :  Start and end
+   Order          :  Newest first
+
+
+Test Case 13 		(Key = 2.1.1.1.)
+   Product filter :  Existing product
+   Type filter    :  None
+   Date range     :  None
+   Order          :  Newest first
+
+
+Test Case 14 		(Key = 2.1.2.1.)
+   Product filter :  Existing product
+   Type filter    :  None
+   Date range     :  Start and end
+   Order          :  Newest first
+
+
+Test Case 15 		(Key = 2.2.1.1.)
+   Product filter :  Existing product
+   Type filter    :  Valid type
+   Date range     :  None
+   Order          :  Newest first
+
+
+Test Case 16 		(Key = 2.2.2.1.)
+   Product filter :  Existing product
+   Type filter    :  Valid type
+   Date range     :  Start and end
+   Order          :  Newest first
+

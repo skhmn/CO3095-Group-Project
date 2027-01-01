@@ -1,0 +1,19 @@
+# STK2 search_stock(products, keyword, category, low_stock_only, sort_by)
+Keyword:
+  Empty.
+  Matches a name.
+  Matches an ID.
+  Matches nothing.          [single]
+  Longer than 50.           [error]
+Category:
+  Empty.
+  Existing category.
+  Unknown category.         [single]
+Low stock only:
+  No.
+  Yes.
+Sort by:
+  Name.
+  Quantity.                 [single]
+  Price.                    [single]
+  Invalid option.           [error]

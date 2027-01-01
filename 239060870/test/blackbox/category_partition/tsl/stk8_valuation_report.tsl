@@ -1,0 +1,100 @@
+
+Test Case 1  		<error>
+   Group by :  Invalid option
+
+
+Test Case 2  		<single>
+   Category filter :  Unknown category
+
+
+Test Case 3  		<single>
+   Product list :  Includes a removed one
+
+
+Test Case 4  		<single>
+   Product list :  Empty list
+
+
+Test Case 5  		(Key = 1.1.1.1.)
+   Group by        :  Product
+   Category filter :  None
+   Zero stock      :  Included
+   Product list    :  Active products
+
+
+Test Case 6  		(Key = 1.1.2.1.)
+   Group by        :  Product
+   Category filter :  None
+   Zero stock      :  Left out
+   Product list    :  Active products
+
+
+Test Case 7  		(Key = 1.2.1.1.)
+   Group by        :  Product
+   Category filter :  Existing category
+   Zero stock      :  Included
+   Product list    :  Active products
+
+
+Test Case 8  		(Key = 1.2.2.1.)
+   Group by        :  Product
+   Category filter :  Existing category
+   Zero stock      :  Left out
+   Product list    :  Active products
+
+
+Test Case 9  		(Key = 2.1.1.1.)
+   Group by        :  Category
+   Category filter :  None
+   Zero stock      :  Included
+   Product list    :  Active products
+
+
+Test Case 10 		(Key = 2.1.2.1.)
+   Group by        :  Category
+   Category filter :  None
+   Zero stock      :  Left out
+   Product list    :  Active products
+
+
+Test Case 11 		(Key = 2.2.1.1.)
+   Group by        :  Category
+   Category filter :  Existing category
+   Zero stock      :  Included
+   Product list    :  Active products
+
+
+Test Case 12 		(Key = 2.2.2.1.)
+   Group by        :  Category
+   Category filter :  Existing category
+   Zero stock      :  Left out
+   Product list    :  Active products
+
+
+Test Case 13 		(Key = 3.1.1.1.)
+   Group by        :  Supplier
+   Category filter :  None
+   Zero stock      :  Included
+   Product list    :  Active products
+
+
+Test Case 14 		(Key = 3.1.2.1.)
+   Group by        :  Supplier
+   Category filter :  None
+   Zero stock      :  Left out
+   Product list    :  Active products
+
+
+Test Case 15 		(Key = 3.2.1.1.)
+   Group by        :  Supplier
+   Category filter :  Existing category
+   Zero stock      :  Included
+   Product list    :  Active products
+
+
+Test Case 16 		(Key = 3.2.2.1.)
+   Group by        :  Supplier
+   Category filter :  Existing category
+   Zero stock      :  Left out
+   Product list    :  Active products
+
