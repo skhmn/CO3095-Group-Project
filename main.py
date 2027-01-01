@@ -1,12 +1,13 @@
 """Stock Control System, main menu."""
-
 from stock_control.supplier_menu import supplier_menu
 from stock_control.product_menu import product_menu
-from stock_control.user_menu import (login, registration_menu,
-                                     find_account_menu,
-                                     account_access_menu)
-from stock_control.audit_menu import audit_menu
+from stock_control.user_menu import login
 from stock_control.user_access import permission_check
+from stock_control.user_menu import registration_menu
+from stock_control.user_menu import find_account_menu
+from stock_control.user_menu import account_access_menu
+from stock_control.audit_menu import audit_menu
+from stock_control.user_menu import activity_history_menu
 
 
 def main() -> None:
@@ -22,16 +23,17 @@ def main() -> None:
         print("1. Suppliers")
         print("2. Products and stock")
         print("3. Audit")
-
-        # Only admins can view these options.
         if permission_check(current_user, "approve_registration"):
             print("4. Manage registrations")
         if permission_check(current_user, "search_users"):
-            print("5. Search Employees")
+            print("5. Search employees")
         if permission_check(current_user, "modify_access"):
             print("6. Manage account access")
+        if permission_check(current_user, "activity_history"):
+            print("7. Employee activity history")
         print("0. Exit")
         option = input("Choose an option: ")
+
         if option == "1":
             supplier_menu(current_user)
         elif option == "2":
@@ -44,5 +46,7 @@ def main() -> None:
             find_account_menu(current_user)
         elif option == "6":
             account_access_menu(current_user)
+        elif option == "7":
+            activity_history_menu(current_user)
         elif option == "0":
             print("You leave

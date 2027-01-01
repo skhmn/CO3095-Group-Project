@@ -2,9 +2,12 @@ import json
 import os
 import secrets
 import hashlib
+from stock_control import audit
+from datetime import datetime
 from urllib import request
 
 users_file = os.path.dirname(__file__) + "/users.json"
+activity_file = os.path.dirname(__file__) + "/activity_log.txt"
 
 user_roles = ["admin", "supervisor", "employee"]
 
@@ -46,7 +49,8 @@ permission = {
         "supplier_performance_report",
         "purchase_spending_report",
         "search_users",
-        "modify_access"
+        "modify_access",
+        "activity_history"
 
     ],
     "supervisor": [
@@ -239,6 +243,11 @@ def account_update(username, new_username, users, new_email):
             user['username'] = new_username
             user['email'] = new_email
             save_users(users, users_file)
+            activity_log(
+                details = "Account details has been updated successfully.",
+                action = "ACCOUNT_UPDATED",
+                user = username
+            )
 
             return True, "Your account details have been updated successfully!"
 
@@ -283,6 +292,11 @@ def change_password(
             user['salt'] = salt
             user['password'] = hashpass
             save_users(users, users_file)
+            activity_log(
+                details = "Password was changed.",
+                action = "PASSWORD_CHANGED",
+                user = username
+            )
 
             return True, "Your password has been updated successfully!"
 
@@ -311,9 +325,18 @@ def role_assign(users, current_user, new_role, username):
     for user in users:
         if user['username'].strip().lower() == username.lower():
 
+            previous_role = user.get('role', "N/A")
             # Changes the role and saves it.
             user['role'] = new_role
             save_users(users, users_file)
+            activity_log(
+                details =username,
+                action ="ROLE_CHANGED",
+                user =current_user['username'],
+                before=previous_role,
+                after=new_role,
+
+            )
             return True, "Your role has been assigned successfully!"
 
     return False, "The user could not be found"
@@ -429,6 +452,39 @@ def account_access(users, current_user, username, modify_access):
         return True, "The account has been updated successfully!"
 
     return False, "The entered user could not be found!"
+
+def activity_log(details, user, action, before ="N/A", after = "N/A"):
+    """Records account activity."""
+
+    #Notes the current time.
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    activity = {
+        'timestamp': timestamp,
+        'action': action,
+        'user': user,
+        'details': details,
+        'before': before,
+        'after': after,
+    }
+    with open(activity_file, 'a') as file:
+        file.write(json.dumps(activity) + "\n")
+
+
+def activity_history(current_user):
+    """Allows admins to view an employee's activity history"""
+
+    if not permission_check(current_user, "activity_history"):
+        return False, "ACCESS DENIED"
+    if not os.path.exists(activity_file):
+        return False, "No activity history!"
+
+    history = []
+    with open(activity_file, 'r') as file:
+        for line in file:
+            history.append(json.loads(line))
+
+    return True, history
 
 
 # Loads existing users accounts.
